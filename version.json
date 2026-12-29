@@ -1,5 +1,5 @@
 {
-  "version": "2.0.14",
+  "version": "2.0.15",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Xóa trail của chuột và chuyển thành trail băng giá phía sau từng hạt tuyết khi kéo."
+  "notes": "Chuyển trail tuyết sang Polyline liền mạch (không bị đứt quãng, mượt 60 FPS)."
 }
