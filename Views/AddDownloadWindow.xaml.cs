@@ -24,6 +24,7 @@ public partial class AddDownloadWindow : Window
     private readonly string _previewResolution;
     private readonly string? _preferredMode;
     private CancellationTokenSource? _thumbCts;
+    private byte[]? _resolvedThumbBytes;
 
     private static readonly HttpClient PreviewHttp = new()
     {
@@ -228,10 +229,10 @@ public partial class AddDownloadWindow : Window
             // 4. Fallback for direct video / HLS stream: extract 1 frame with ffmpeg
             if (!ct.IsCancellationRequested && LooksLikeVideoUrl(url))
             {
-                var frameBmp = await ExtractRemoteFrameWithFfmpegAsync(url, ct);
-                if (frameBmp != null && !ct.IsCancellationRequested)
+                var frame = await ExtractRemoteFrameWithFfmpegAsync(url, ct);
+                if (frame.bmp != null && !ct.IsCancellationRequested)
                 {
-                    await ShowPreviewBitmapAsync(frameBmp);
+                    await ShowPreviewBitmapAsync(frame.bmp, frame.jpgBytes);
                     return;
                 }
             }
@@ -283,15 +284,18 @@ public partial class AddDownloadWindow : Window
             if (bytes == null || bytes.Length == 0 || ct.IsCancellationRequested) return false;
 
             BitmapImage? bmp = await TryDecodeBitmapAsync(bytes, ct);
+            byte[] savedBytes = bytes;
             if (bmp == null && !ct.IsCancellationRequested)
             {
                 // WPF BitmapImage cannot decode WebP/AVIF natively on all Windows builds -> convert to JPEG via ffmpeg
-                bmp = await ConvertBytesToBitmapWithFfmpegAsync(bytes, ct);
+                var converted = await ConvertBytesToBitmapWithFfmpegAsync(bytes, ct);
+                bmp = converted.bmp;
+                if (converted.jpgBytes != null) savedBytes = converted.jpgBytes;
             }
 
             if (bmp == null || ct.IsCancellationRequested) return false;
 
-            await ShowPreviewBitmapAsync(bmp);
+            await ShowPreviewBitmapAsync(bmp, savedBytes);
             return true;
         }
         catch (OperationCanceledException)
@@ -328,7 +332,7 @@ public partial class AddDownloadWindow : Window
         }
     }
 
-    private async Task<BitmapImage?> ConvertBytesToBitmapWithFfmpegAsync(byte[] bytes, CancellationToken ct)
+    private async Task<(BitmapImage? bmp, byte[]? jpgBytes)> ConvertBytesToBitmapWithFfmpegAsync(byte[] bytes, CancellationToken ct)
     {
         var tmpIn = Path.Combine(Path.GetTempPath(), $"hidm_prev_in_{Guid.NewGuid():N}");
         var tmpOut = Path.Combine(Path.GetTempPath(), $"hidm_prev_out_{Guid.NewGuid():N}.jpg");
@@ -347,7 +351,7 @@ public partial class AddDownloadWindow : Window
             };
 
             using var proc = Process.Start(psi);
-            if (proc == null) return null;
+            if (proc == null) return (null, null);
 
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(6));
@@ -358,19 +362,20 @@ public partial class AddDownloadWindow : Window
             catch
             {
                 try { if (!proc.HasExited) proc.Kill(true); } catch { }
-                return null;
+                return (null, null);
             }
 
             if (proc.ExitCode != 0 || !File.Exists(tmpOut) || new FileInfo(tmpOut).Length == 0)
-                return null;
+                return (null, null);
 
             var jpgBytes = await File.ReadAllBytesAsync(tmpOut, ct);
-            return await TryDecodeBitmapAsync(jpgBytes, ct);
+            var bmp = await TryDecodeBitmapAsync(jpgBytes, ct);
+            return (bmp, bmp != null ? jpgBytes : null);
         }
         catch (Exception ex)
         {
             LogPreview($"ffmpeg convert error: {ex.Message}");
-            return null;
+            return (null, null);
         }
         finally
         {
@@ -379,7 +384,7 @@ public partial class AddDownloadWindow : Window
         }
     }
 
-    private async Task<BitmapImage?> ExtractRemoteFrameWithFfmpegAsync(string url, CancellationToken ct)
+    private async Task<(BitmapImage? bmp, byte[]? jpgBytes)> ExtractRemoteFrameWithFfmpegAsync(string url, CancellationToken ct)
     {
         var tmpOut = Path.Combine(Path.GetTempPath(), $"hidm_prev_frame_{Guid.NewGuid():N}.jpg");
         try
@@ -397,7 +402,7 @@ public partial class AddDownloadWindow : Window
             };
 
             using var proc = Process.Start(psi);
-            if (proc == null) return null;
+            if (proc == null) return (null, null);
 
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutCts.CancelAfter(TimeSpan.FromSeconds(8));
@@ -408,18 +413,19 @@ public partial class AddDownloadWindow : Window
             catch
             {
                 try { if (!proc.HasExited) proc.Kill(true); } catch { }
-                return null;
+                return (null, null);
             }
 
             if (proc.ExitCode != 0 || !File.Exists(tmpOut) || new FileInfo(tmpOut).Length == 0)
-                return null;
+                return (null, null);
 
             var jpgBytes = await File.ReadAllBytesAsync(tmpOut, ct);
-            return await TryDecodeBitmapAsync(jpgBytes, ct);
+            var bmp = await TryDecodeBitmapAsync(jpgBytes, ct);
+            return (bmp, bmp != null ? jpgBytes : null);
         }
         catch
         {
-            return null;
+            return (null, null);
         }
         finally
         {
@@ -479,8 +485,11 @@ public partial class AddDownloadWindow : Window
         }
     }
 
-    private async Task ShowPreviewBitmapAsync(BitmapImage bmp)
+    private async Task ShowPreviewBitmapAsync(BitmapImage bmp, byte[]? rawJpegOrImageBytes = null)
     {
+        if (rawJpegOrImageBytes != null && rawJpegOrImageBytes.Length > 0)
+            _resolvedThumbBytes = rawJpegOrImageBytes;
+
         await Dispatcher.InvokeAsync(() =>
         {
             PreviewImage.Source = bmp;
@@ -620,6 +629,19 @@ public partial class AddDownloadWindow : Window
             Referer = _referer,
             Status = startNow ? DownloadStatus.Downloading : DownloadStatus.Queued
         };
+
+        if (_resolvedThumbBytes != null && _resolvedThumbBytes.Length > 0)
+        {
+            try
+            {
+                Directory.CreateDirectory(ThumbnailService.ThumbsDir);
+                var thumbPath = ThumbnailService.GetThumbPath(CreatedItem.Id);
+                File.WriteAllBytes(thumbPath, _resolvedThumbBytes);
+                CreatedItem.ThumbnailPath = thumbPath;
+            }
+            catch { }
+        }
+
         StartImmediately = startNow;
         DialogResult = true;
     }

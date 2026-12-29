@@ -1,5 +1,5 @@
 {
-  "version": "3.1.1",
+  "version": "3.2.0",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "HoangIDM v3.1.1 — Sửa lỗi không hiện ảnh xem trước video: hỗ trợ giải mã WebP/AVIF qua ffmpeg, tự động lấy ảnh từ YouTube/yt-dlp/khung hình video khi extension chưa gửi được ảnh."
+  "notes": "HoangIDM v3.2.0 — Hoàn thiện đồng bộ giao diện tối (ComboBox, CheckBox, RadioButton, ToolTip, SettingsWindow), highlight mục đang chọn ở sidebar, lưu ảnh xem trước ngay khi đang tải, đồng bộ phiên bản extension."
 }

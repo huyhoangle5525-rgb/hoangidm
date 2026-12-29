@@ -57,6 +57,7 @@ public partial class MainWindow : Window
         ApplyFilters();
         UpdateCounts();
         UpdateActionButtons();
+        UpdateActiveNav();
 
         _uiTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _uiTimer.Tick += UiTimer_Tick;
@@ -429,6 +430,7 @@ public partial class MainWindow : Window
         ApplyFilters();
         UpdateCounts();
         UpdateActionButtons();
+        UpdateActiveNav();
         UpdateSegmentStrip();
     }
 
@@ -538,6 +540,7 @@ public partial class MainWindow : Window
         ApplyFilters();
         UpdateCounts();
         UpdateActionButtons();
+        UpdateActiveNav();
         UpdateSegmentStrip();
     }
 
@@ -591,6 +594,7 @@ public partial class MainWindow : Window
         {
             _statusFilter = tag;
             _categoryFilter = null;
+            UpdateActiveNav();
             ApplyFilters();
         }
     }
@@ -601,7 +605,28 @@ public partial class MainWindow : Window
         {
             _categoryFilter = cat;
             _statusFilter = "All";
+            UpdateActiveNav();
             ApplyFilters();
+        }
+    }
+
+    private void UpdateActiveNav()
+    {
+        if (SidebarNavPanel == null) return;
+        var activeBg = (Brush)FindResource("SurfaceElevatedBrush");
+        var activeFg = (Brush)FindResource("TextPrimaryBrush");
+        var inactiveFg = (Brush)FindResource("TextSecondaryBrush");
+
+        foreach (var child in SidebarNavPanel.Children.OfType<Button>())
+        {
+            bool isActive = false;
+            if (_categoryFilter.HasValue)
+                isActive = child.Tag is string ct && string.Equals(ct, _categoryFilter.Value.ToString(), StringComparison.OrdinalIgnoreCase);
+            else
+                isActive = child.Tag is string st && string.Equals(st, _statusFilter, StringComparison.OrdinalIgnoreCase);
+
+            child.Background = isActive ? activeBg : Brushes.Transparent;
+            child.Foreground = isActive ? activeFg : inactiveFg;
         }
     }
 

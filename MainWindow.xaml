@@ -26,7 +26,7 @@
                     <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceElevatedBrush}"
                             BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
                             CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
-                        <TextBlock x:Name="VersionText" Text="v3.0.0"
+                        <TextBlock x:Name="VersionText" Text="v3.2.0"
                                    FontFamily="Cascadia Mono, Consolas" FontSize="10"
                                    Foreground="{DynamicResource TextMutedBrush}"
                                    Typography.NumeralAlignment="Tabular"/>
@@ -66,11 +66,11 @@
 
                 <!-- Navigation Lists (4/8px Grid) -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
+                    <StackPanel x:Name="SidebarNavPanel">
                         <TextBlock Text="TRẠNG THÁI" FontSize="10" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,6"/>
 
-                        <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="All">
+                        <Button x:Name="NavAll" Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="All">
                             <Grid>
                                 <TextBlock Text="Tất cả" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="CountAll" Text="0" HorizontalAlignment="Right"
@@ -78,7 +78,7 @@
                                            Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
-                        <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Downloading">
+                        <Button x:Name="NavDownloading" Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Downloading">
                             <Grid>
                                 <TextBlock Text="Đang tải" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="CountDownloading" Text="0" HorizontalAlignment="Right"
@@ -86,7 +86,7 @@
                                            Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
-                        <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Paused">
+                        <Button x:Name="NavPaused" Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Paused">
                             <Grid>
                                 <TextBlock Text="Tạm dừng" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="CountPaused" Text="0" HorizontalAlignment="Right"
@@ -94,7 +94,7 @@
                                            Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
-                        <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Completed">
+                        <Button x:Name="NavCompleted" Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Completed">
                             <Grid>
                                 <TextBlock Text="Hoàn tất" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="CountCompleted" Text="0" HorizontalAlignment="Right"
@@ -102,7 +102,7 @@
                                            Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
-                        <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Failed">
+                        <Button x:Name="NavFailed" Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Failed">
                             <Grid>
                                 <TextBlock Text="Lỗi" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="CountFailed" Text="0" HorizontalAlignment="Right"
@@ -115,11 +115,11 @@
 
                         <TextBlock Text="LOẠI FILE" FontSize="10" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,6"/>
-                        <Button Content="Video" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Video"/>
-                        <Button Content="Âm thanh" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Audio"/>
-                        <Button Content="Tài liệu" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Document"/>
-                        <Button Content="Tệp nén" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Archive"/>
-                        <Button Content="Khác" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Other"/>
+                        <Button x:Name="NavCatVideo" Content="Video" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Video"/>
+                        <Button x:Name="NavCatAudio" Content="Âm thanh" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Audio"/>
+                        <Button x:Name="NavCatDocument" Content="Tài liệu" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Document"/>
+                        <Button x:Name="NavCatArchive" Content="Tệp nén" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Archive"/>
+                        <Button x:Name="NavCatOther" Content="Khác" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Other"/>
                     </StackPanel>
                 </ScrollViewer>
             </DockPanel>

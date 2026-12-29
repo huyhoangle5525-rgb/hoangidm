@@ -8,12 +8,14 @@
         ResizeMode="NoResize"
         Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
-        FontFamily="Segoe UI">
+        FontFamily="Segoe UI Variable Text, Segoe UI">
     <Border Padding="24">
         <StackPanel>
-            <TextBlock Text="Cài đặt HoangIDM" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,18"/>
+            <TextBlock Text="Cài đặt HoangIDM" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <TextBlock Text="Quản lý thư mục lưu, công cụ tải và giao diện ứng dụng"
+                       FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,18"/>
 
-            <TextBlock Text="Thư mục lưu mặc định" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <TextBlock Text="Thư mục lưu mặc định" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
             <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -23,20 +25,20 @@
                 <Button Grid.Column="1" Content="Chọn..." Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="BrowseFolder_Click"/>
             </Grid>
 
-            <TextBlock Text="Số luồng tải mặc định" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
-            <ComboBox x:Name="SegmentsCombo" Height="34" Padding="8,4" FontSize="13" Margin="0,0,0,14">
+            <TextBlock Text="Số luồng tải mặc định" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+            <ComboBox x:Name="SegmentsCombo" Margin="0,0,0,14">
                 <ComboBoxItem Content="1 luồng" Tag="1"/>
                 <ComboBoxItem Content="4 luồng" Tag="4"/>
                 <ComboBoxItem Content="8 luồng" Tag="8"/>
                 <ComboBoxItem Content="16 luồng" Tag="16"/>
             </ComboBox>
 
-            <TextBlock Text="Đường dẫn yt-dlp (tùy chọn)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
-            <TextBox x:Name="YtDlpBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,6"/>
-            <TextBlock x:Name="YtDlpStatusText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+            <TextBlock Text="Đường dẫn yt-dlp (tùy chọn)" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+            <TextBox x:Name="YtDlpBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,5"/>
+            <TextBlock x:Name="YtDlpStatusText" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,14"/>
 
-            <TextBlock Text="Link kiểm tra cập nhật (version.json trên GitHub)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
-            <Grid Margin="0,0,0,6">
+            <TextBlock Text="Link kiểm tra cập nhật (version.json trên GitHub)" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+            <Grid Margin="0,0,0,5">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -44,16 +46,27 @@
                 <TextBox x:Name="UpdateUrlBox" Style="{StaticResource ModernTextBox}"/>
                 <Button Grid.Column="1" Content="Kiểm tra" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="CheckUpdate_Click"/>
             </Grid>
-            <TextBlock x:Name="UpdateStatusText" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,14"/>
+            <TextBlock x:Name="UpdateStatusText" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,16"/>
 
-            <CheckBox x:Name="ClipboardCheck" Content="Tự gợi ý thêm link khi copy đường dẫn file trực tiếp" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-            <CheckBox x:Name="RemindExtCheck" Content="Nhắc cài tiện ích trình duyệt khi chưa kết nối" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
-            <CheckBox x:Name="DarkThemeCheck" Content="Sử dụng giao diện tối (Dark Mode)" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,22"/>
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="12,10"
+                    Margin="0,0,0,18">
+                <StackPanel>
+                    <CheckBox x:Name="ClipboardCheck" Content="Tự gợi ý thêm link khi copy đường dẫn file trực tiếp" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="RemindExtCheck" Content="Nhắc cài tiện ích trình duyệt khi chưa kết nối" Margin="0,0,0,10"/>
+                    <CheckBox x:Name="DarkThemeCheck" Content="Sử dụng giao diện tối (Dark Mode)"/>
+                </StackPanel>
+            </Border>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Hủy" Style="{StaticResource SecondaryButton}" Click="Cancel_Click" Margin="0,0,8,0" MinWidth="80"/>
-                <Button Content="Lưu cài đặt" Style="{StaticResource PrimaryButton}" Click="Save_Click" MinWidth="110"/>
-            </StackPanel>
+            <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Hủy" Style="{StaticResource SecondaryButton}" Click="Cancel_Click" Margin="0,0,8,0" MinWidth="80"/>
+                    <Button Content="Lưu cài đặt" Style="{StaticResource PrimaryButton}" Click="Save_Click" MinWidth="112"/>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </Border>
 </Window>
