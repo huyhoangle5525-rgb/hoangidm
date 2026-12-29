@@ -1,5 +1,5 @@
 {
   "version": "2.2.1",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Áp dụng chuẩn ui-ux-pro-max cho cả tiện ích trình duyệt (popup & focus accessibility, tương phản >=4.5:1, icon SVG)."
+  "notes": "Bo tròn 20px và hiệu ứng kính mờ Liquid Glass cho cửa sổ popup tiện ích trình duyệt."
 }
