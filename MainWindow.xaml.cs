@@ -84,17 +84,20 @@ public partial class MainWindow : Window
             UpdateSpeedGraph(0);
             _ = CheckUpdatesSilentlyAsync();
         };
-        PreviewMouseLeftButtonDown += (_, e) =>
+        AddHandler(MouseLeftButtonDownEvent, new MouseButtonEventHandler((_, e) =>
         {
             _isPointerDown = true;
             _pointerTarget = e.GetPosition(SnowCanvas);
-        };
-        PreviewMouseMove += (_, e) =>
+        }), handledEventsToo: true);
+        AddHandler(MouseMoveEvent, new MouseEventHandler((_, e) =>
         {
-            if (_isPointerDown)
+            if (e.LeftButton == MouseButtonState.Pressed)
+            {
+                _isPointerDown = true;
                 _pointerTarget = e.GetPosition(SnowCanvas);
-        };
-        PreviewMouseLeftButtonUp += (_, _) => _isPointerDown = false;
+            }
+        }), handledEventsToo: true);
+        AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler((_, _) => _isPointerDown = false), handledEventsToo: true);
         MouseLeave += (_, _) => _isPointerDown = false;
         CompositionTarget.Rendering += OnSnowFrame;
     }
@@ -181,6 +184,11 @@ public partial class MainWindow : Window
         double h = Math.Max(ActualHeight, 600);
         double t = now.TimeOfDay.TotalSeconds;
 
+        // Also poll mouse button directly so snow still tracks smoothly over buttons/controls
+        bool holdingInside = _isPointerDown || (IsMouseOver && Mouse.LeftButton == MouseButtonState.Pressed);
+        if (holdingInside)
+            _pointerTarget = Mouse.GetPosition(SnowCanvas);
+
         for (int i = 0; i < _snowflakes.Count; i++)
         {
             var f = _snowflakes[i];
@@ -188,7 +196,7 @@ public partial class MainWindow : Window
             double y = f.Y;
             double half = (f.Flake is FrameworkElement fe ? fe.Width : 3) * 0.5;
 
-            if (_isPointerDown)
+            if (holdingInside)
             {
                 // Track the held/dragged cursor instantaneously with a tight organic cluster
                 double angle = t * 2.4 + f.Phase;

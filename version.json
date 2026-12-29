@@ -1,5 +1,5 @@
 {
-  "version": "2.0.15",
+  "version": "2.0.16",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Chuyển trail tuyết sang Polyline liền mạch (không bị đứt quãng, mượt 60 FPS)."
+  "notes": "Tuyết bám theo chuột mượt mà ở mọi vị trí kể cả khi ấn giữ trên nút chức năng hoặc ô nhập liệu."
 }
