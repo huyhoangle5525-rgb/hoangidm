@@ -30,6 +30,8 @@ public partial class MainWindow : Window
     private bool _bannerDismissed;
     private int _ticksSinceStart;
     private bool _snowEnabled = true;
+    private bool _isPointerDown;
+    private Point _pointerTarget;
     private UpdateInfo? _availableUpdate;
     private readonly List<double> _speedHistory = new(Enumerable.Repeat(0.0, 28));
     private readonly Random _rng = new();
@@ -82,6 +84,18 @@ public partial class MainWindow : Window
             UpdateSpeedGraph(0);
             _ = CheckUpdatesSilentlyAsync();
         };
+        PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            _isPointerDown = true;
+            _pointerTarget = e.GetPosition(SnowCanvas);
+        };
+        PreviewMouseMove += (_, e) =>
+        {
+            if (_isPointerDown)
+                _pointerTarget = e.GetPosition(SnowCanvas);
+        };
+        PreviewMouseLeftButtonUp += (_, _) => _isPointerDown = false;
+        MouseLeave += (_, _) => _isPointerDown = false;
         CompositionTarget.Rendering += OnSnowFrame;
     }
 
@@ -160,13 +174,30 @@ public partial class MainWindow : Window
         for (int i = 0; i < _snowflakes.Count; i++)
         {
             var f = _snowflakes[i];
-            double y = f.Y + f.SpeedY * dt;
-            double x = f.X + Math.Sin(t * 0.9 + f.Phase) * f.DriftX * dt;
-            if (y > h + 8)
+            double x = f.X;
+            double y = f.Y;
+
+            if (_isPointerDown)
             {
-                y = -8;
-                x = _rng.NextDouble() * w;
+                // Attract snowflakes smoothly toward the held/dragged cursor
+                double dx = _pointerTarget.X - x;
+                double dy = _pointerTarget.Y - y;
+                double dist = Math.Sqrt(dx * dx + dy * dy) + 1.0;
+                double pull = Math.Min(260.0, 40.0 + dist * 1.9);
+                x += (dx / dist) * pull * dt + Math.Sin(t * 2.2 + f.Phase) * 18 * dt;
+                y += (dy / dist) * pull * dt + Math.Cos(t * 2.2 + f.Phase) * 18 * dt;
             }
+            else
+            {
+                y += f.SpeedY * dt;
+                x += Math.Sin(t * 0.9 + f.Phase) * f.DriftX * dt;
+                if (y > h + 8)
+                {
+                    y = -8;
+                    x = _rng.NextDouble() * w;
+                }
+            }
+
             if (x < -8) x = w + 6;
             if (x > w + 8) x = -6;
             Canvas.SetLeft(f.Flake, x);
