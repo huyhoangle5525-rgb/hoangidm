@@ -1,5 +1,5 @@
 {
-  "version": "2.0.16",
+  "version": "2.0.17",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Tuyết bám theo chuột mượt mà ở mọi vị trí kể cả khi ấn giữ trên nút chức năng hoặc ô nhập liệu."
+  "notes": "Gỡ bỏ hiệu ứng tuyết đi theo chuột/trail, giữ lại hiệu ứng tuyết rơi nhẹ nhàng."
 }

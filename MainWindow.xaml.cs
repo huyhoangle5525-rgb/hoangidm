@@ -30,12 +30,10 @@ public partial class MainWindow : Window
     private bool _bannerDismissed;
     private int _ticksSinceStart;
     private bool _snowEnabled = true;
-    private bool _isPointerDown;
-    private Point _pointerTarget;
     private UpdateInfo? _availableUpdate;
     private readonly List<double> _speedHistory = new(Enumerable.Repeat(0.0, 28));
     private readonly Random _rng = new();
-    private readonly List<(UIElement Flake, System.Windows.Shapes.Polyline Trail, List<Point> History, double X, double Y, double SpeedY, double DriftX, double Phase)> _snowflakes = new();
+    private readonly List<(UIElement Flake, double X, double Y, double SpeedY, double DriftX, double Phase)> _snowflakes = new();
     private DateTime _lastFrameTime = DateTime.UtcNow;
 
     private static readonly string[] DirectFileExtensions =
@@ -84,21 +82,6 @@ public partial class MainWindow : Window
             UpdateSpeedGraph(0);
             _ = CheckUpdatesSilentlyAsync();
         };
-        AddHandler(MouseLeftButtonDownEvent, new MouseButtonEventHandler((_, e) =>
-        {
-            _isPointerDown = true;
-            _pointerTarget = e.GetPosition(SnowCanvas);
-        }), handledEventsToo: true);
-        AddHandler(MouseMoveEvent, new MouseEventHandler((_, e) =>
-        {
-            if (e.LeftButton == MouseButtonState.Pressed)
-            {
-                _isPointerDown = true;
-                _pointerTarget = e.GetPosition(SnowCanvas);
-            }
-        }), handledEventsToo: true);
-        AddHandler(MouseLeftButtonUpEvent, new MouseButtonEventHandler((_, _) => _isPointerDown = false), handledEventsToo: true);
-        MouseLeave += (_, _) => _isPointerDown = false;
         CompositionTarget.Rendering += OnSnowFrame;
     }
 
@@ -144,22 +127,13 @@ public partial class MainWindow : Window
         for (int i = 0; i < 34; i++)
         {
             double size = _rng.NextDouble() * 3.8 + 1.8;
-            var trail = new System.Windows.Shapes.Polyline
-            {
-                Stroke = new SolidColorBrush(Color.FromArgb(145, 165, 224, 255)),
-                StrokeThickness = Math.Max(1.0, size * 0.55),
-                StrokeLineJoin = PenLineJoin.Round,
-                StrokeStartLineCap = PenLineCap.Round,
-                StrokeEndLineCap = PenLineCap.Round,
-                Opacity = 0
-            };
             var flake = new System.Windows.Shapes.Ellipse
             {
                 Width = size,
                 Height = size,
                 Fill = new SolidColorBrush(Color.FromArgb(
-                    (byte)_rng.Next(80, 190),
-                    210, 240, 255))
+                    (byte)_rng.Next(70, 175),
+                    205, 238, 255))
             };
             double x = _rng.NextDouble() * w;
             double y = _rng.NextDouble() * h;
@@ -168,9 +142,8 @@ public partial class MainWindow : Window
             double phase = _rng.NextDouble() * Math.PI * 2;
             Canvas.SetLeft(flake, x);
             Canvas.SetTop(flake, y);
-            SnowCanvas.Children.Add(trail);
             SnowCanvas.Children.Add(flake);
-            _snowflakes.Add((flake, trail, new List<Point>(), x, y, speedY, driftX, phase));
+            _snowflakes.Add((flake, x, y, speedY, driftX, phase));
         }
     }
 
@@ -184,63 +157,21 @@ public partial class MainWindow : Window
         double h = Math.Max(ActualHeight, 600);
         double t = now.TimeOfDay.TotalSeconds;
 
-        // Also poll mouse button directly so snow still tracks smoothly over buttons/controls
-        bool holdingInside = _isPointerDown || (IsMouseOver && Mouse.LeftButton == MouseButtonState.Pressed);
-        if (holdingInside)
-            _pointerTarget = Mouse.GetPosition(SnowCanvas);
-
         for (int i = 0; i < _snowflakes.Count; i++)
         {
             var f = _snowflakes[i];
-            double x = f.X;
-            double y = f.Y;
-            double half = (f.Flake is FrameworkElement fe ? fe.Width : 3) * 0.5;
-
-            if (holdingInside)
+            double y = f.Y + f.SpeedY * dt;
+            double x = f.X + Math.Sin(t * 0.9 + f.Phase) * f.DriftX * dt;
+            if (y > h + 8)
             {
-                // Track the held/dragged cursor instantaneously with a tight organic cluster
-                double angle = t * 2.4 + f.Phase;
-                double radius = 10 + (f.Phase % 26);
-                double targetX = _pointerTarget.X + Math.Cos(angle) * radius;
-                double targetY = _pointerTarget.Y + Math.Sin(angle) * radius;
-                double follow = 1.0 - Math.Exp(-16.0 * dt);
-                x += (targetX - x) * follow;
-                y += (targetY - y) * follow;
-
-                f.History.Add(new Point(x + half, y + half));
-                if (f.History.Count > 14) f.History.RemoveAt(0);
-                f.Trail.Points = new PointCollection(f.History);
-                f.Trail.Opacity = 0.78;
+                y = -8;
+                x = _rng.NextDouble() * w;
             }
-            else
-            {
-                y += f.SpeedY * dt;
-                x += Math.Sin(t * 0.9 + f.Phase) * f.DriftX * dt;
-                if (y > h + 8)
-                {
-                    y = -8;
-                    x = _rng.NextDouble() * w;
-                    f.History.Clear();
-                }
-
-                // Smoothly retract & fade out continuous trail after releasing mouse
-                if (f.History.Count > 0)
-                {
-                    f.History.RemoveAt(0);
-                    f.Trail.Points = new PointCollection(f.History);
-                    f.Trail.Opacity = Math.Max(0, f.History.Count / 14.0 * 0.75);
-                }
-                else if (f.Trail.Opacity > 0)
-                {
-                    f.Trail.Opacity = 0;
-                }
-            }
-
             if (x < -8) x = w + 6;
             if (x > w + 8) x = -6;
             Canvas.SetLeft(f.Flake, x);
             Canvas.SetTop(f.Flake, y);
-            _snowflakes[i] = (f.Flake, f.Trail, f.History, x, y, f.SpeedY, f.DriftX, f.Phase);
+            _snowflakes[i] = (f.Flake, x, y, f.SpeedY, f.DriftX, f.Phase);
         }
     }
 
