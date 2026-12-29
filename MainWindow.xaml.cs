@@ -36,6 +36,8 @@ public partial class MainWindow : Window
     private readonly List<double> _speedHistory = new(Enumerable.Repeat(0.0, 28));
     private readonly Random _rng = new();
     private readonly List<(UIElement Flake, double X, double Y, double SpeedY, double DriftX, double Phase)> _snowflakes = new();
+    private readonly List<(System.Windows.Shapes.Line Seg, double Life)> _trailSegments = new();
+    private Point? _lastTrailPoint;
     private DateTime _lastFrameTime = DateTime.UtcNow;
 
     private static readonly string[] DirectFileExtensions =
@@ -88,14 +90,54 @@ public partial class MainWindow : Window
         {
             _isPointerDown = true;
             _pointerTarget = e.GetPosition(SnowCanvas);
+            _lastTrailPoint = _pointerTarget;
         };
         PreviewMouseMove += (_, e) =>
         {
             if (_isPointerDown)
-                _pointerTarget = e.GetPosition(SnowCanvas);
+            {
+                var cur = e.GetPosition(SnowCanvas);
+                if (_snowEnabled && _lastTrailPoint.HasValue)
+                {
+                    var prev = _lastTrailPoint.Value;
+                    double dx = cur.X - prev.X;
+                    double dy = cur.Y - prev.Y;
+                    if (dx * dx + dy * dy >= 9)
+                    {
+                        var seg = new System.Windows.Shapes.Line
+                        {
+                            X1 = prev.X,
+                            Y1 = prev.Y,
+                            X2 = cur.X,
+                            Y2 = cur.Y,
+                            Stroke = new SolidColorBrush(Color.FromArgb(200, 125, 211, 252)),
+                            StrokeThickness = 2.6,
+                            StrokeStartLineCap = PenLineCap.Round,
+                            StrokeEndLineCap = PenLineCap.Round
+                        };
+                        SnowCanvas.Children.Add(seg);
+                        _trailSegments.Add((seg, 1.0));
+                        if (_trailSegments.Count > 90)
+                        {
+                            SnowCanvas.Children.Remove(_trailSegments[0].Seg);
+                            _trailSegments.RemoveAt(0);
+                        }
+                        _lastTrailPoint = cur;
+                    }
+                }
+                _pointerTarget = cur;
+            }
         };
-        PreviewMouseLeftButtonUp += (_, _) => _isPointerDown = false;
-        MouseLeave += (_, _) => _isPointerDown = false;
+        PreviewMouseLeftButtonUp += (_, _) =>
+        {
+            _isPointerDown = false;
+            _lastTrailPoint = null;
+        };
+        MouseLeave += (_, _) =>
+        {
+            _isPointerDown = false;
+            _lastTrailPoint = null;
+        };
         CompositionTarget.Rendering += OnSnowFrame;
     }
 
@@ -170,6 +212,23 @@ public partial class MainWindow : Window
         double w = Math.Max(ActualWidth, 900);
         double h = Math.Max(ActualHeight, 600);
         double t = now.TimeOfDay.TotalSeconds;
+
+        for (int i = _trailSegments.Count - 1; i >= 0; i--)
+        {
+            var tr = _trailSegments[i];
+            double life = tr.Life - dt * 2.2;
+            if (life <= 0)
+            {
+                SnowCanvas.Children.Remove(tr.Seg);
+                _trailSegments.RemoveAt(i);
+            }
+            else
+            {
+                tr.Seg.Opacity = life;
+                tr.Seg.StrokeThickness = 0.6 + life * 2.4;
+                _trailSegments[i] = (tr.Seg, life);
+            }
+        }
 
         for (int i = 0; i < _snowflakes.Count; i++)
         {

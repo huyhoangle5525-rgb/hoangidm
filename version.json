@@ -1,5 +1,5 @@
 {
-  "version": "2.0.12",
+  "version": "2.0.13",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Tăng tốc độ hạt tuyết bám theo chuột nhanh gần như 1:1 khi ấn giữ và kéo."
+  "notes": "Thêm vệt sáng băng giá (trail) mờ dần theo đường kéo chuột cùng hiệu ứng tuyết bay theo."
 }
