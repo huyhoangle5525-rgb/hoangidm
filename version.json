@@ -1,5 +1,5 @@
 {
-  "version": "3.3.0",
+  "version": "3.3.1",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "HoangIDM v3.3.0 — Thanh tiêu đề tối liền mạch Windows 11 (DWM), viền highlight 1px trên nút chính, dòng tải xuống thoáng gọn (hover mới hiện nút thao tác), thanh tiến độ đổi màu theo trạng thái, thay emoji ở extension bằng icon SVG mảnh."
+  "notes": "HoangIDM v3.3.1 — Thiết kế lại bộ icon ứng dụng & extension theo phong cách tối obsidian + điểm nhấn Linear Indigo (#5E6AD2) đồng bộ hoàn toàn với giao diện mới."
 }
