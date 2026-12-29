@@ -488,6 +488,19 @@
 
       const selectedQuality = qualitySelect.value || "best";
       dlBtn.textContent = "Đang gửi...";
+      dlBtn.disabled = true;
+
+      let finished = false;
+      const finish = (label, delay = 1800) => {
+        if (finished) return;
+        finished = true;
+        dlBtn.textContent = label;
+        dlBtn.disabled = false;
+        setTimeout(() => { dlBtn.textContent = "Tải ngay"; }, delay);
+      };
+
+      // Safety timeout so the button never stays stuck on "Đang gửi..."
+      const safetyTimer = setTimeout(() => finish("Quá giờ (thử F5)", 2400), 3500);
 
       // Prefer a real captured media/stream URL (.mp4 / .m3u8 / .mpd) over an unsupported embed iframe URL,
       // EXCEPT on platforms whose raw CDN URLs are video-only DASH tracks (Facebook, Instagram, TikTok, YouTube, X) —
@@ -505,54 +518,77 @@
         } catch { return false; }
       })();
 
-      chrome.runtime.sendMessage({ type: "HOANGIDM_GET_TAB_MEDIA" }, (tabResp) => {
-        let targetUrl = info.url;
-        let targetMode = info.mode;
+      const previewThumb = getBestThumbnail(video);
+      const previewDuration = Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : 0;
+      const previewResolution = (video.videoWidth && video.videoHeight)
+        ? `${video.videoWidth}×${video.videoHeight}`
+        : "";
 
-        if (!isDashAudioSplitPlatform && targetMode === "ytdlp" && tabResp && Array.isArray(tabResp.items) && tabResp.items.length > 0) {
-          const directVideo = tabResp.items.find((i) => i.type === "video");
-          const stream = tabResp.items.find((i) => i.type === "stream");
-          const bestMatch = directVideo || stream;
-          if (bestMatch) {
-            targetUrl = bestMatch.url;
-            targetMode = bestMatch.mode || (bestMatch.type === "stream" ? "ytdlp" : "direct");
-          }
-        }
-
-        const previewThumb = getBestThumbnail(video);
-        const previewDuration = Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : 0;
-        const previewResolution = (video.videoWidth && video.videoHeight)
-          ? `${video.videoWidth}×${video.videoHeight}`
-          : "";
-
-        chrome.runtime.sendMessage(
-          {
-            type: "HOANGIDM_ADD",
-            url: targetUrl,
-            title: info.title,
-            mode: targetMode,
-            quality: selectedQuality,
-            referer: location.href,
-            thumbnail: previewThumb,
-            duration: previewDuration,
-            resolution: previewResolution
-          },
-          (resp) => {
-            if (resp && resp.launched && resp.protoUrl) {
-              const a = document.createElement("a");
-              a.href = resp.protoUrl;
-              a.style.display = "none";
-              document.body.appendChild(a);
-              a.click();
-              a.remove();
-              dlBtn.textContent = "Đang mở app...";
-            } else {
-              dlBtn.textContent = resp && resp.ok ? "✓ Đã gửi" : "Lỗi";
+      const sendAdd = (targetUrl, targetMode) => {
+        try {
+          chrome.runtime.sendMessage(
+            {
+              type: "HOANGIDM_ADD",
+              url: targetUrl,
+              title: info.title,
+              mode: targetMode,
+              quality: selectedQuality,
+              referer: location.href,
+              thumbnail: previewThumb,
+              duration: previewDuration,
+              resolution: previewResolution
+            },
+            (resp) => {
+              clearTimeout(safetyTimer);
+              if (chrome.runtime.lastError) {
+                finish("Hãy F5 trang", 2400);
+                return;
+              }
+              if (resp && resp.launched && resp.protoUrl) {
+                const a = document.createElement("a");
+                a.href = resp.protoUrl;
+                a.style.display = "none";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                finish("Đang mở app...");
+              } else {
+                finish(resp && resp.ok ? "✓ Đã gửi" : "Lỗi");
+              }
             }
-            setTimeout(() => { dlBtn.textContent = "Tải ngay"; }, 1800);
+          );
+        } catch {
+          clearTimeout(safetyTimer);
+          finish("Hãy F5 trang", 2400);
+        }
+      };
+
+      try {
+        chrome.runtime.sendMessage({ type: "HOANGIDM_GET_TAB_MEDIA" }, (tabResp) => {
+          if (chrome.runtime.lastError) {
+            clearTimeout(safetyTimer);
+            finish("Hãy F5 trang", 2400);
+            return;
           }
-        );
-      });
+          let targetUrl = info.url;
+          let targetMode = info.mode;
+
+          if (!isDashAudioSplitPlatform && targetMode === "ytdlp" && tabResp && Array.isArray(tabResp.items) && tabResp.items.length > 0) {
+            const directVideo = tabResp.items.find((i) => i.type === "video");
+            const stream = tabResp.items.find((i) => i.type === "stream");
+            const bestMatch = directVideo || stream;
+            if (bestMatch) {
+              targetUrl = bestMatch.url;
+              targetMode = bestMatch.mode || (bestMatch.type === "stream" ? "ytdlp" : "direct");
+            }
+          }
+
+          sendAdd(targetUrl, targetMode);
+        });
+      } catch {
+        clearTimeout(safetyTimer);
+        finish("Hãy F5 trang", 2400);
+      }
     });
 
     video.addEventListener("mouseenter", showPill);
