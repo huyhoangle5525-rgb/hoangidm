@@ -1,5 +1,5 @@
 {
-  "version": "2.0.7",
+  "version": "2.0.8",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Hiện sẵn dãy icon thao tác nhanh (Tiếp tục, Tạm dừng, Mở thư mục, Copy link, Xóa) ngay trên từng dòng video."
+  "notes": "Xác nhận xóa ngay tại dòng video (nút Xóa + Hủy) không cần kéo chuột ra giữa màn hình."
 }

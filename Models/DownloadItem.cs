@@ -161,6 +161,14 @@ public class DownloadItem : INotifyPropertyChanged
     [JsonIgnore]
     public bool HasThumbnail => !string.IsNullOrEmpty(_thumbnailPath) && File.Exists(_thumbnailPath);
 
+    private bool _isConfirmingDelete;
+    [JsonIgnore]
+    public bool IsConfirmingDelete
+    {
+        get => _isConfirmingDelete;
+        set { _isConfirmingDelete = value; OnPropertyChanged(); }
+    }
+
     public List<SegmentState> Segments { get; set; } = new();
 
     [JsonIgnore]

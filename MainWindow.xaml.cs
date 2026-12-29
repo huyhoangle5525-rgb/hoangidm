@@ -559,8 +559,37 @@ public partial class MainWindow : Window
     private void RowDelete_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: DownloadItem item }) return;
-        DownloadsList.SelectedItem = item;
-        DeleteSelected_Click(sender, e);
+        foreach (var other in _allItems) other.IsConfirmingDelete = false;
+        item.IsConfirmingDelete = true;
+
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            item.IsConfirmingDelete = false;
+        };
+        timer.Start();
+    }
+
+    private void RowConfirmDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: DownloadItem item }) return;
+        item.IsConfirmingDelete = false;
+        if (_activeCts.TryGetValue(item.Id, out var cts)) cts.Cancel();
+        StorageService.DeleteParts(item.Id);
+        ThumbnailService.DeleteThumbnail(item.Id);
+        _allItems.Remove(item);
+        StorageService.SaveDownloads(_allItems);
+        ApplyFilters();
+        UpdateCounts();
+        UpdateActionButtons();
+        UpdateSegmentStrip();
+    }
+
+    private void RowCancelDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: DownloadItem item })
+            item.IsConfirmingDelete = false;
     }
 
     private void DownloadsList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
