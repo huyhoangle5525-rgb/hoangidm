@@ -51,10 +51,10 @@ public class YtDlpService
 
         string formatArg = item.Quality switch
         {
-            "1080p" => "-f \"bestvideo[height<=1080]+bestaudio/best[height<=1080]\"",
-            "720p" => "-f \"bestvideo[height<=720]+bestaudio/best[height<=720]\"",
+            "1080p" => "-f \"bestvideo[height<=1080]+bestaudio/best[height<=1080]\" --merge-output-format mp4",
+            "720p" => "-f \"bestvideo[height<=720]+bestaudio/best[height<=720]\" --merge-output-format mp4",
             "audio" => "-x --audio-format mp3",
-            _ => "-f \"bestvideo+bestaudio/best\""
+            _ => "-f \"bestvideo+bestaudio/best\" --merge-output-format mp4"
         };
 
         string outTemplate = Path.Combine(item.SaveFolder, "%(title)s.%(ext)s");
@@ -204,10 +204,7 @@ public class YtDlpService
 
         if (proc.ExitCode != 0)
         {
-            throw new InvalidOperationException(
-                string.IsNullOrWhiteSpace(lastError)
-                    ? $"yt-dlp kết thúc với mã lỗi {proc.ExitCode}"
-                    : lastError);
+            throw new InvalidOperationException(HumanizeError(lastError, proc.ExitCode));
         }
 
         item.DetailNote = string.Empty;
@@ -219,6 +216,25 @@ public class YtDlpService
             item.DownloadedBytes = item.TotalBytes;
         }
         onProgress(item);
+    }
+
+    private static string HumanizeError(string raw, int exitCode)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return $"Tải thất bại (yt-dlp mã lỗi {exitCode}).";
+
+        var lower = raw.ToLowerInvariant();
+        if (lower.Contains("drm") || lower.Contains("widevine") || lower.Contains("protected"))
+            return "Video có bảo vệ DRM/mã hóa — HoangIDM không hỗ trợ vượt DRM.";
+        if (lower.Contains("unsupported url"))
+            return "URL trang nhúng chưa được hỗ trợ — hãy bấm icon tiện ích HoangIDM để chọn luồng .mp4/.m3u8.";
+        if (lower.Contains("logged-in") || lower.Contains("sign in") || lower.Contains("cookies"))
+            return "Trang web này yêu cầu đăng nhập mới xem/tải được video.";
+        if (lower.Contains("403") || lower.Contains("forbidden"))
+            return "Máy chủ chặn truy cập (403 Forbidden) — link có thể đã hết hạn hoặc chặn tải trực tiếp.";
+        if (lower.Contains("404") || lower.Contains("not found"))
+            return "Không tìm thấy video (404) — video có thể đã bị xóa hoặc đổi đường dẫn.";
+        return raw;
     }
 
     private static long ParseSizeToBytes(string text)
