@@ -45,14 +45,14 @@
                         <Border x:Name="Bd" CornerRadius="12" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#E600C8CB" Offset="0"/>
-                                    <GradientStop Color="#CC00999E" Offset="1"/>
+                                    <GradientStop Color="#8800C4C7" Offset="0"/>
+                                    <GradientStop Color="#5C008E94" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#AAFFFFFF" Offset="0"/>
-                                    <GradientStop Color="#3300888C" Offset="1"/>
+                                    <GradientStop Color="#CCFFFFFF" Offset="0"/>
+                                    <GradientStop Color="#4400979B" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
                             <Border.Effect>
@@ -112,14 +112,14 @@
                         <Border x:Name="Bd" CornerRadius="12" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#E6009BA0" Offset="0"/>
-                                    <GradientStop Color="#CC007175" Offset="1"/>
+                                    <GradientStop Color="#80009BA0" Offset="0"/>
+                                    <GradientStop Color="#52006B6F" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#99FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#3300585B" Offset="1"/>
+                                    <GradientStop Color="#CCFFFFFF" Offset="0"/>
+                                    <GradientStop Color="#4400585B" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
                             <Border.Effect>
@@ -168,14 +168,14 @@
                         <Border x:Name="Bd" CornerRadius="12" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#D8FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#B3DCEFEF" Offset="1"/>
+                                    <GradientStop Color="#5EFFFFFF" Offset="0"/>
+                                    <GradientStop Color="#2AD8F0F0" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#F0FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#6600B0B3" Offset="1"/>
+                                    <GradientStop Color="#E6FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#5900B0B3" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
                             <Border.Effect>
@@ -220,14 +220,14 @@
                         <Border x:Name="Bd" CornerRadius="10" BorderThickness="1">
                             <Border.Background>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#D8FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#A8E2F4F4" Offset="1"/>
+                                    <GradientStop Color="#55FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#22D8F0F0" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
                             <Border.BorderBrush>
                                 <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#E8FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#5500B0B3" Offset="1"/>
+                                    <GradientStop Color="#E0FFFFFF" Offset="0"/>
+                                    <GradientStop Color="#5200B0B3" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
                             <Border.Effect>

@@ -1,5 +1,5 @@
 {
-  "version": "2.1.1",
+  "version": "2.1.2",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Nâng cấp toàn bộ nút chức năng và thanh nút dưới cùng theo phong cách Xanh SM Liquid Glass (kính bóng phản quang)."
+  "notes": "Tăng độ trong suốt thực sự (translucent ~25-50%) cho toàn bộ nút chức năng phong cách Liquid Glass."
 }
