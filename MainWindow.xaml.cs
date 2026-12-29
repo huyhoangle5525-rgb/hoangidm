@@ -560,7 +560,14 @@ public partial class MainWindow : Window
 
     private void RowResume_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: DownloadItem item } && item.CanResume) StartDownload(item);
+        if (sender is not Button { Tag: DownloadItem item }) return;
+        if (item.Status == DownloadStatus.Completed &&
+            !string.IsNullOrEmpty(item.FullPath) && File.Exists(item.FullPath))
+        {
+            try { Process.Start(new ProcessStartInfo { FileName = item.FullPath, UseShellExecute = true }); } catch { }
+            return;
+        }
+        if (item.CanResume) StartDownload(item);
     }
 
     private void RowPause_Click(object sender, RoutedEventArgs e)

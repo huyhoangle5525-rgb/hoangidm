@@ -59,7 +59,7 @@ public class YtDlpService
 
         string outTemplate = Path.Combine(item.SaveFolder, "%(title)s.%(ext)s");
         string progressTpl = "--progress-template \"download:HIDM|%(progress._percent_str)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s\"";
-        string headerArgs = "--user-agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\"";
+        string headerArgs = "--encoding utf-8 --print \"after_move:HIDM_FILE|%(filepath)s\" --user-agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\"";
         if (!string.IsNullOrWhiteSpace(item.Referer) && Uri.TryCreate(item.Referer, UriKind.Absolute, out _))
             headerArgs += $" --referer \"{item.Referer}\"";
         string args = $"--newline --no-playlist --continue {headerArgs} {formatArg} {progressTpl} -o \"{outTemplate}\" \"{item.Url}\"";
@@ -71,8 +71,12 @@ public class YtDlpService
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8,
             CreateNoWindow = true
         };
+        psi.Environment["PYTHONUTF8"] = "1";
+        psi.Environment["PYTHONIOENCODING"] = "utf-8";
 
         using var proc = Process.Start(psi)
             ?? throw new InvalidOperationException("Không thể khởi chạy yt-dlp. Hãy cài đặt yt-dlp trước.");
@@ -92,6 +96,26 @@ public class YtDlpService
             while (await proc.StandardOutput.ReadLineAsync() is { } line)
             {
                 if (string.IsNullOrWhiteSpace(line)) continue;
+
+                // Guaranteed exact UTF-8 final filepath after yt-dlp merges video+audio
+                if (line.StartsWith("HIDM_FILE|", StringComparison.Ordinal))
+                {
+                    var finalPath = line["HIDM_FILE|".Length..].Trim();
+                    if (!string.IsNullOrWhiteSpace(finalPath))
+                    {
+                        var dir = Path.GetDirectoryName(finalPath);
+                        if (!string.IsNullOrWhiteSpace(dir)) item.SaveFolder = dir;
+                        item.FileName = Path.GetFileName(finalPath);
+                        if (File.Exists(finalPath))
+                        {
+                            var len = new FileInfo(finalPath).Length;
+                            item.TotalBytes = len;
+                            item.DownloadedBytes = len;
+                        }
+                        onProgress(item);
+                    }
+                    continue;
+                }
 
                 // Preferred: exact machine-readable progress template
                 if (line.StartsWith("HIDM|", StringComparison.Ordinal))

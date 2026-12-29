@@ -1,5 +1,5 @@
 {
-  "version": "2.0.10",
+  "version": "2.0.11",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Gửi kèm Referer & User-Agent chuẩn Chrome cho yt-dlp khi tải luồng HLS/DASH (.m3u8/.mpd) và Việt hóa lỗi 500."
+  "notes": "Sửa lỗi font tiếng Việt trong tên file khi tải bằng yt-dlp (UTF-8), lấy đúng đường dẫn & dung lượng file sau khi ghép và nút ▶ phát video trực tiếp."
 }
