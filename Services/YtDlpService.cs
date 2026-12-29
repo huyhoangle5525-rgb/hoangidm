@@ -1,0 +1,240 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text.RegularExpressions;
+using HoangIDM.Models;
+
+namespace HoangIDM.Services;
+
+public class YtDlpService
+{
+    private static readonly Regex ProgressRegex = new(
+        @"\[download\]\s+(\d+(?:\.\d+)?)%(?:\s+of\s+~?\s*([\d.]+\s*[KMGTP]?i?B))?(?:\s+at\s+([\d.]+\s*[KMGTP]?i?B/s))?",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly Regex DestRegex = new(
+        @"\[download\]\s+Destination:\s+(.+)$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private static readonly Regex MergerRegex = new(
+        @"\[Merger\]\s+Merging formats into\s+""(.+)""",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    public static async Task<bool> IsAvailableAsync(string ytDlpPath)
+    {
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = ytDlpPath,
+                Arguments = "--version",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            using var proc = Process.Start(psi);
+            if (proc == null) return false;
+            await proc.WaitForExitAsync();
+            return proc.ExitCode == 0;
+        }
+        catch { return false; }
+    }
+
+    public async Task DownloadAsync(
+        DownloadItem item,
+        string ytDlpPath,
+        Action<DownloadItem> onProgress,
+        CancellationToken ct)
+    {
+        Directory.CreateDirectory(item.SaveFolder);
+
+        string formatArg = item.Quality switch
+        {
+            "1080p" => "-f \"bestvideo[height<=1080]+bestaudio/best[height<=1080]\"",
+            "720p" => "-f \"bestvideo[height<=720]+bestaudio/best[height<=720]\"",
+            "audio" => "-x --audio-format mp3",
+            _ => "-f \"bestvideo+bestaudio/best\""
+        };
+
+        string outTemplate = Path.Combine(item.SaveFolder, "%(title)s.%(ext)s");
+        string progressTpl = "--progress-template \"download:HIDM|%(progress._percent_str)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s\"";
+        string args = $"--newline --no-playlist --continue {formatArg} {progressTpl} -o \"{outTemplate}\" \"{item.Url}\"";
+
+        var psi = new ProcessStartInfo
+        {
+            FileName = ytDlpPath,
+            Arguments = args,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            CreateNoWindow = true
+        };
+
+        using var proc = Process.Start(psi)
+            ?? throw new InvalidOperationException("Không thể khởi chạy yt-dlp. Hãy cài đặt yt-dlp trước.");
+
+        await using var reg = ct.Register(() =>
+        {
+            try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); } catch { }
+        });
+
+        string lastError = string.Empty;
+        var lastSampleTime = DateTime.UtcNow;
+        long lastSampleBytes = 0;
+        double smoothedSpeed = 0;
+
+        var stdoutTask = Task.Run(async () =>
+        {
+            while (await proc.StandardOutput.ReadLineAsync() is { } line)
+            {
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                // Preferred: exact machine-readable progress template
+                if (line.StartsWith("HIDM|", StringComparison.Ordinal))
+                {
+                    var parts = line.Split('|');
+                    if (parts.Length >= 6)
+                    {
+                        var pctStr = parts[1].Replace("%", "").Trim();
+                        if (double.TryParse(pctStr, NumberStyles.Float, CultureInfo.InvariantCulture, out var pct))
+                            item.ManualPercent = pct;
+
+                        if (long.TryParse(parts[2].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var dlBytes) && dlBytes >= 0)
+                            item.DownloadedBytes = dlBytes;
+
+                        if (long.TryParse(parts[3].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var totBytes) && totBytes > 0)
+                            item.TotalBytes = totBytes;
+                        else if (long.TryParse(parts[4].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var estBytes) && estBytes > 0)
+                            item.TotalBytes = estBytes;
+
+                        double speed = 0;
+                        if (double.TryParse(parts[5].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var rawSpeed) && rawSpeed > 0)
+                        {
+                            speed = rawSpeed;
+                        }
+                        else
+                        {
+                            // Fallback speed calculation from byte delta
+                            var now = DateTime.UtcNow;
+                            var dt = (now - lastSampleTime).TotalSeconds;
+                            if (dt >= 0.3 && item.DownloadedBytes >= lastSampleBytes)
+                            {
+                                speed = (item.DownloadedBytes - lastSampleBytes) / dt;
+                                lastSampleTime = now;
+                                lastSampleBytes = item.DownloadedBytes;
+                            }
+                        }
+
+                        if (speed > 0)
+                        {
+                            smoothedSpeed = smoothedSpeed <= 0 ? speed : smoothedSpeed * 0.55 + speed * 0.45;
+                            item.SpeedBytesPerSec = smoothedSpeed;
+                        }
+
+                        item.DetailNote = item.EtaDisplay.Length > 0
+                            ? $"yt-dlp • {item.EtaDisplay}"
+                            : $"yt-dlp • {item.ProgressPercent:0.0}%";
+                        onProgress(item);
+                    }
+                    continue;
+                }
+
+                var destMatch = DestRegex.Match(line);
+                if (destMatch.Success)
+                {
+                    item.FileName = Path.GetFileName(destMatch.Groups[1].Value.Trim());
+                    onProgress(item);
+                    continue;
+                }
+
+                var mergeMatch = MergerRegex.Match(line);
+                if (mergeMatch.Success)
+                {
+                    item.FileName = Path.GetFileName(mergeMatch.Groups[1].Value.Trim());
+                    item.DetailNote = "Đang ghép video & âm thanh...";
+                    onProgress(item);
+                    continue;
+                }
+
+                // Fallback regex for any standard [download] lines
+                var m = ProgressRegex.Match(line);
+                if (m.Success)
+                {
+                    if (double.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var pct))
+                        item.ManualPercent = pct;
+
+                    if (m.Groups[2].Success)
+                    {
+                        var total = ParseSizeToBytes(m.Groups[2].Value);
+                        if (total > 0)
+                        {
+                            item.TotalBytes = total;
+                            item.DownloadedBytes = (long)(total * (item.ManualPercent / 100.0));
+                        }
+                    }
+
+                    if (m.Groups[3].Success)
+                    {
+                        var sp = ParseSizeToBytes(m.Groups[3].Value.Replace("/s", ""));
+                        if (sp > 0)
+                        {
+                            smoothedSpeed = smoothedSpeed <= 0 ? sp : smoothedSpeed * 0.55 + sp * 0.45;
+                            item.SpeedBytesPerSec = smoothedSpeed;
+                        }
+                    }
+
+                    item.DetailNote = $"yt-dlp • {item.ManualPercent:0.0}%";
+                    onProgress(item);
+                }
+            }
+        }, CancellationToken.None);
+
+        var stderrTask = Task.Run(async () =>
+        {
+            while (await proc.StandardError.ReadLineAsync() is { } err)
+            {
+                if (!string.IsNullOrWhiteSpace(err)) lastError = err;
+            }
+        }, CancellationToken.None);
+
+        await proc.WaitForExitAsync(ct);
+        await Task.WhenAll(stdoutTask, stderrTask);
+        ct.ThrowIfCancellationRequested();
+
+        if (proc.ExitCode != 0)
+        {
+            throw new InvalidOperationException(
+                string.IsNullOrWhiteSpace(lastError)
+                    ? $"yt-dlp kết thúc với mã lỗi {proc.ExitCode}"
+                    : lastError);
+        }
+
+        item.DetailNote = string.Empty;
+        item.SpeedBytesPerSec = 0;
+        item.ManualPercent = 100;
+        if (item.TotalBytes <= 0 && !string.IsNullOrEmpty(item.FullPath) && File.Exists(item.FullPath))
+        {
+            item.TotalBytes = new FileInfo(item.FullPath).Length;
+            item.DownloadedBytes = item.TotalBytes;
+        }
+        onProgress(item);
+    }
+
+    private static long ParseSizeToBytes(string text)
+    {
+        var m = Regex.Match(text.Trim(), @"([\d.]+)\s*([KMGTP]?i?B)", RegexOptions.IgnoreCase);
+        if (!m.Success) return 0;
+        if (!double.TryParse(m.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var val))
+            return 0;
+
+        return m.Groups[2].Value.ToUpperInvariant() switch
+        {
+            "KB" or "KIB" => (long)(val * 1024),
+            "MB" or "MIB" => (long)(val * 1024 * 1024),
+            "GB" or "GIB" => (long)(val * 1024 * 1024 * 1024),
+            "TB" or "TIB" => (long)(val * 1024L * 1024 * 1024 * 1024),
+            _ => (long)val
+        };
+    }
+}

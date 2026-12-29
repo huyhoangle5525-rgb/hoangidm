@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "HoangIDM Integration",
+  "version": "1.2.0",
+  "description": "Phát hiện video/audio HTTP/HTTPS không DRM trên trang web (kèm ảnh xem trước, thời lượng, dung lượng) và gửi sang HoangIDM.",
+  "permissions": ["storage", "activeTab", "tabs", "webRequest", "scripting", "alarms"],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*",
+    "http://127.0.0.1:47892/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "HoangIDM",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

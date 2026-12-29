@@ -1,0 +1,552 @@
+(() => {
+  let enabled = true;
+  const attachedVideos = new WeakSet();
+  const activeWidgets = new Map();
+
+  chrome.storage.local.get({ showFloatingButton: true }, (data) => {
+    enabled = data.showFloatingButton !== false;
+    if (enabled) scanVideos();
+  });
+
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes.showFloatingButton) {
+      enabled = changes.showFloatingButton.newValue !== false;
+      for (const [, widget] of activeWidgets) {
+        widget.style.display = enabled ? "" : "none";
+      }
+      if (enabled) scanVideos();
+    }
+  });
+
+  function formatDuration(sec) {
+    if (!sec || sec <= 0) return "";
+    const s = Math.round(sec);
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return "";
+    const units = ["B", "KB", "MB", "GB"];
+    let val = bytes;
+    let i = 0;
+    while (val >= 1024 && i < units.length - 1) {
+      val /= 1024;
+      i++;
+    }
+    return `${val.toFixed(val >= 100 ? 0 : 1)} ${units[i]}`;
+  }
+
+  function getPagePoster() {
+    const selectors = [
+      'meta[property="og:image"]',
+      'meta[name="twitter:image"]',
+      'meta[property="og:image:secure_url"]',
+      'link[rel="image_src"]'
+    ];
+    for (const sel of selectors) {
+      const el = document.querySelector(sel);
+      const val = el?.getAttribute("content") || el?.getAttribute("href") || "";
+      if (val.startsWith("http://") || val.startsWith("https://")) return val;
+    }
+    return "";
+  }
+
+  function captureVideoFrame(video) {
+    try {
+      if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return "";
+      const w = 160;
+      const h = Math.max(90, Math.round((video.videoHeight / video.videoWidth) * w));
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return "";
+      ctx.drawImage(video, 0, 0, w, h);
+      return canvas.toDataURL("image/jpeg", 0.72);
+    } catch {
+      return "";
+    }
+  }
+
+  function getBestThumbnail(video) {
+    const posterRaw = video?.getAttribute("poster") || "";
+    if (posterRaw.startsWith("http://") || posterRaw.startsWith("https://")) return posterRaw;
+    const frame = captureVideoFrame(video);
+    if (frame) return frame;
+    return getPagePoster();
+  }
+
+  function resolveVideoInfo(video) {
+    // Never touch DRM/EME-protected streams
+    if (video.mediaKeys) return null;
+
+    let src = video.currentSrc || video.getAttribute("src") || "";
+    if (!src) {
+      const source = video.querySelector("source[src]");
+      if (source) src = source.getAttribute("src") || "";
+    }
+
+    if (src.startsWith("http://") || src.startsWith("https://")) {
+      return { url: src, mode: "direct", title: document.title || "" };
+    }
+
+    // For non-DRM public pages using blob:/MSE, offer sending the page URL to yt-dlp mode
+    if (location.href.startsWith("http://") || location.href.startsWith("https://")) {
+      return { url: location.href, mode: "ytdlp", title: document.title || "" };
+    }
+
+    return null;
+  }
+
+  function collectPageMeta() {
+    const videos = Array.from(document.querySelectorAll("video")).filter((v) => !v.mediaKeys);
+    videos.sort((a, b) => {
+      const ra = a.getBoundingClientRect();
+      const rb = b.getBoundingClientRect();
+      return (rb.width * rb.height) - (ra.width * ra.height);
+    });
+    const main = videos[0] || null;
+
+    let src = "";
+    let duration = 0;
+    let resolution = "";
+    if (main) {
+      src = main.currentSrc || main.getAttribute("src") || "";
+      if (!src) {
+        const source = main.querySelector("source[src]");
+        if (source) src = source.getAttribute("src") || "";
+      }
+      duration = Number.isFinite(main.duration) && main.duration > 0 ? Math.round(main.duration) : 0;
+      if (main.videoWidth && main.videoHeight) {
+        resolution = `${main.videoWidth}×${main.videoHeight}`;
+      }
+    }
+
+    return {
+      src: (src.startsWith("http://") || src.startsWith("https://")) ? src : "",
+      thumbnail: getBestThumbnail(main),
+      duration,
+      resolution,
+      title: document.title || ""
+    };
+  }
+
+  function reportVideoMeta(video) {
+    if (video.mediaKeys) return;
+    const duration = Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : 0;
+    const resolution = (video.videoWidth && video.videoHeight)
+      ? `${video.videoWidth}×${video.videoHeight}`
+      : "";
+    let src = video.currentSrc || video.getAttribute("src") || "";
+    if (!src) {
+      const source = video.querySelector("source[src]");
+      if (source) src = source.getAttribute("src") || "";
+    }
+
+    chrome.runtime.sendMessage({
+      type: "HOANGIDM_VIDEO_META",
+      src: (src.startsWith("http://") || src.startsWith("https://")) ? src : "",
+      thumbnail: getBestThumbnail(video),
+      duration,
+      resolution,
+      title: document.title || ""
+    });
+  }
+
+  function createWidget(video) {
+    const root = document.createElement("div");
+    Object.assign(root.style, {
+      position: "fixed",
+      zIndex: "2147483647",
+      fontFamily: "Segoe UI, system-ui, sans-serif",
+      opacity: "0",
+      pointerEvents: "none",
+      transition: "opacity 0.15s ease",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "flex-end",
+      gap: "6px"
+    });
+
+    // Compact pill button
+    const pill = document.createElement("button");
+    pill.type = "button";
+    pill.textContent = "⬇ HoangIDM";
+    Object.assign(pill.style, {
+      padding: "7px 14px",
+      borderRadius: "999px",
+      border: "1px solid rgba(255, 255, 255, 0.22)",
+      background: "rgba(28, 28, 30, 0.84)",
+      color: "#FFFFFF",
+      fontSize: "12px",
+      fontWeight: "600",
+      cursor: "pointer",
+      boxShadow: "0 6px 20px rgba(0, 0, 0, 0.42)",
+      backdropFilter: "blur(20px) saturate(180%)",
+      webkitBackdropFilter: "blur(20px) saturate(180%)",
+      transition: "transform 0.16s cubic-bezier(0.22,1,0.36,1), background 0.16s ease",
+      lineHeight: "1.2"
+    });
+
+    // Expandable iOS Liquid Glass card
+    const card = document.createElement("div");
+    Object.assign(card.style, {
+      display: "none",
+      width: "286px",
+      padding: "12px",
+      borderRadius: "18px",
+      border: "1px solid rgba(255, 255, 255, 0.24)",
+      background: "linear-gradient(145deg, rgba(255,255,255,0.16), rgba(16,24,41,0.78))",
+      color: "#FFFFFF",
+      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.32), 0 18px 46px rgba(0, 0, 0, 0.55)",
+      backdropFilter: "blur(28px) saturate(190%)",
+      webkitBackdropFilter: "blur(28px) saturate(190%)"
+    });
+
+    const topRow = document.createElement("div");
+    Object.assign(topRow.style, {
+      display: "flex",
+      gap: "9px",
+      alignItems: "center",
+      marginBottom: "8px"
+    });
+
+    const thumbBox = document.createElement("div");
+    Object.assign(thumbBox.style, {
+      position: "relative",
+      width: "76px",
+      height: "44px",
+      borderRadius: "7px",
+      overflow: "hidden",
+      flexShrink: "0",
+      background: "#0B1222",
+      border: "1px solid #334155",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: "18px"
+    });
+
+    const metaCol = document.createElement("div");
+    Object.assign(metaCol.style, { flex: "1", minWidth: "0" });
+
+    const titleEl = document.createElement("div");
+    Object.assign(titleEl.style, {
+      fontSize: "12px",
+      fontWeight: "600",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      color: "#F8FAFC"
+    });
+
+    const infoEl = document.createElement("div");
+    Object.assign(infoEl.style, {
+      fontSize: "10.5px",
+      color: "#94A3B8",
+      marginTop: "3px",
+      lineHeight: "1.35"
+    });
+
+    metaCol.appendChild(titleEl);
+    metaCol.appendChild(infoEl);
+    topRow.appendChild(thumbBox);
+    topRow.appendChild(metaCol);
+
+    const actionRow = document.createElement("div");
+    Object.assign(actionRow.style, {
+      display: "flex",
+      gap: "6px",
+      alignItems: "center"
+    });
+
+    const qualitySelect = document.createElement("select");
+    Object.assign(qualitySelect.style, {
+      flex: "1",
+      padding: "6px 10px",
+      borderRadius: "10px",
+      border: "1px solid rgba(255,255,255,0.14)",
+      background: "#2C2C2E",
+      color: "#FFFFFF",
+      fontSize: "11.5px",
+      outline: "none",
+      cursor: "pointer"
+    });
+    [
+      ["best", "Tốt nhất"],
+      ["1080p", "1080p Full HD"],
+      ["720p", "720p HD"],
+      ["audio", "Chỉ âm thanh (MP3)"]
+    ].forEach(([value, label]) => {
+      const opt = document.createElement("option");
+      opt.value = value;
+      opt.textContent = label;
+      qualitySelect.appendChild(opt);
+    });
+
+    const dlBtn = document.createElement("button");
+    dlBtn.type = "button";
+    dlBtn.textContent = "⬇ Tải ngay";
+    Object.assign(dlBtn.style, {
+      padding: "7px 14px",
+      borderRadius: "999px",
+      border: "none",
+      background: "#0A84FF",
+      color: "#FFFFFF",
+      fontSize: "11.5px",
+      fontWeight: "600",
+      cursor: "pointer",
+      whiteSpace: "nowrap"
+    });
+
+    actionRow.appendChild(qualitySelect);
+    actionRow.appendChild(dlBtn);
+    card.appendChild(topRow);
+    card.appendChild(actionRow);
+    root.appendChild(pill);
+    root.appendChild(card);
+
+    let expanded = false;
+    let hideTimer = null;
+    let cachedSize = 0;
+
+    function refreshCardContent() {
+      const info = resolveVideoInfo(video);
+      if (!info) return;
+
+      const thumbUrl = getBestThumbnail(video);
+      const duration = Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : 0;
+      const resolution = (video.videoWidth && video.videoHeight)
+        ? `${video.videoWidth}×${video.videoHeight}`
+        : "";
+
+      thumbBox.innerHTML = "";
+      if (thumbUrl) {
+        const img = document.createElement("img");
+        img.referrerPolicy = "no-referrer";
+        img.src = thumbUrl;
+        Object.assign(img.style, { width: "100%", height: "100%", objectFit: "cover", display: "block" });
+        img.onerror = () => {
+          thumbBox.innerHTML = "";
+          thumbBox.textContent = "🎬";
+        };
+        thumbBox.appendChild(img);
+      } else {
+        thumbBox.textContent = "🎬";
+      }
+
+      if (duration > 0) {
+        const durPill = document.createElement("span");
+        durPill.textContent = formatDuration(duration);
+        Object.assign(durPill.style, {
+          position: "absolute",
+          right: "3px",
+          bottom: "3px",
+          background: "rgba(15, 23, 42, 0.9)",
+          color: "#F8FAFC",
+          fontSize: "9px",
+          fontWeight: "600",
+          padding: "1px 4px",
+          borderRadius: "4px"
+        });
+        thumbBox.appendChild(durPill);
+      }
+
+      titleEl.textContent = document.title || "Video";
+      const parts = [];
+      parts.push(info.mode === "direct" ? "Video trực tiếp" : "Stream (yt-dlp)");
+      if (resolution) parts.push(resolution);
+      const durStr = formatDuration(duration);
+      if (durStr) parts.push(durStr);
+      if (cachedSize > 0) parts.push(formatBytes(cachedSize));
+      infoEl.textContent = parts.join(" • ");
+
+      // Fetch detected file size from background if available
+      chrome.runtime.sendMessage({ type: "HOANGIDM_GET_TAB_MEDIA" }, (resp) => {
+        const items = resp?.items || [];
+        const match = items.find((i) => i.url === info.url) || items.find((i) => i.size > 0 && i.type === "video");
+        if (match && match.size > 0 && match.size !== cachedSize) {
+          cachedSize = match.size;
+          const updated = [info.mode === "direct" ? "Video trực tiếp" : "Stream (yt-dlp)"];
+          if (resolution) updated.push(resolution);
+          if (durStr) updated.push(durStr);
+          updated.push(formatBytes(cachedSize));
+          infoEl.textContent = updated.join(" • ");
+        }
+      });
+    }
+
+    const updatePosition = () => {
+      if (!enabled || !document.body.contains(video)) {
+        root.style.opacity = "0";
+        root.style.pointerEvents = "none";
+        return;
+      }
+      const rect = video.getBoundingClientRect();
+      if (rect.width < 180 || rect.height < 100 || rect.bottom < 0 || rect.top > window.innerHeight) {
+        root.style.opacity = "0";
+        root.style.pointerEvents = "none";
+        return;
+      }
+      root.style.top = `${Math.max(8, rect.top + 10)}px`;
+      root.style.right = `${Math.max(8, window.innerWidth - rect.right + 12)}px`;
+    };
+
+    const showPill = () => {
+      if (!enabled) return;
+      const info = resolveVideoInfo(video);
+      if (!info) return;
+      clearTimeout(hideTimer);
+      if (!root.isConnected) document.body.appendChild(root);
+      updatePosition();
+      root.style.opacity = "1";
+      root.style.pointerEvents = "auto";
+    };
+
+    const setExpanded = (state) => {
+      expanded = state;
+      card.style.display = expanded ? "block" : "none";
+      if (expanded) refreshCardContent();
+    };
+
+    const scheduleHide = () => {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        if (!root.matches(":hover") && !video.matches(":hover") && document.activeElement !== qualitySelect) {
+          root.style.opacity = "0";
+          root.style.pointerEvents = "none";
+          setExpanded(false);
+        }
+      }, 300);
+    };
+
+    pill.addEventListener("mouseenter", () => {
+      clearTimeout(hideTimer);
+      pill.style.background = "#0A84FF";
+      pill.style.color = "#FFFFFF";
+      setExpanded(true);
+    });
+
+    pill.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setExpanded(!expanded);
+    });
+
+    root.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+    root.addEventListener("mouseleave", () => {
+      pill.style.background = "rgba(28, 28, 30, 0.84)";
+      pill.style.color = "#FFFFFF";
+      scheduleHide();
+    });
+
+    dlBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const info = resolveVideoInfo(video);
+      if (!info) return;
+
+      const selectedQuality = qualitySelect.value || "best";
+      dlBtn.textContent = "Đang gửi...";
+
+      // Prefer a real captured media/stream URL (.mp4 / .m3u8 / .mpd) over an unsupported embed iframe URL
+      chrome.runtime.sendMessage({ type: "HOANGIDM_GET_TAB_MEDIA" }, (tabResp) => {
+        let targetUrl = info.url;
+        let targetMode = info.mode;
+
+        if (targetMode === "ytdlp" && tabResp && Array.isArray(tabResp.items) && tabResp.items.length > 0) {
+          const directVideo = tabResp.items.find((i) => i.type === "video");
+          const stream = tabResp.items.find((i) => i.type === "stream");
+          const bestMatch = directVideo || stream;
+          if (bestMatch) {
+            targetUrl = bestMatch.url;
+            targetMode = bestMatch.mode || (bestMatch.type === "stream" ? "ytdlp" : "direct");
+          }
+        }
+
+        chrome.runtime.sendMessage(
+          {
+            type: "HOANGIDM_ADD",
+            url: targetUrl,
+            title: info.title,
+            mode: targetMode,
+            quality: selectedQuality,
+            referer: location.href
+          },
+          (resp) => {
+            if (resp && resp.launched && resp.protoUrl) {
+              const a = document.createElement("a");
+              a.href = resp.protoUrl;
+              a.style.display = "none";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              dlBtn.textContent = "Đang mở app...";
+            } else {
+              dlBtn.textContent = resp && resp.ok ? "✓ Đã gửi" : "Lỗi";
+            }
+            setTimeout(() => { dlBtn.textContent = "⬇ Tải ngay"; }, 1800);
+          }
+        );
+      });
+    });
+
+    video.addEventListener("mouseenter", showPill);
+    video.addEventListener("mousemove", showPill);
+    video.addEventListener("mouseleave", scheduleHide);
+    video.addEventListener("loadedmetadata", () => reportVideoMeta(video));
+    video.addEventListener("loadeddata", () => reportVideoMeta(video));
+    video.addEventListener("durationchange", () => reportVideoMeta(video));
+    video.addEventListener("play", () => reportVideoMeta(video));
+
+    document.addEventListener("mousemove", (e) => {
+      if (!enabled || !document.body.contains(video)) return;
+      const r = video.getBoundingClientRect();
+      if (r.width >= 180 && r.height >= 100 &&
+          e.clientX >= r.left && e.clientX <= r.right &&
+          e.clientY >= r.top && e.clientY <= r.bottom) {
+        showPill();
+      }
+    }, { passive: true });
+
+    window.addEventListener("scroll", updatePosition, { passive: true });
+    window.addEventListener("resize", updatePosition, { passive: true });
+
+    activeWidgets.set(video, root);
+    if (video.readyState >= 1) reportVideoMeta(video);
+
+    // Show subtle pill immediately when video is visible on screen
+    setTimeout(() => {
+      const r = video.getBoundingClientRect();
+      if (enabled && r.width >= 180 && r.height >= 100) showPill();
+    }, 600);
+  }
+
+  function scanVideos() {
+    document.querySelectorAll("video").forEach((video) => {
+      if (attachedVideos.has(video)) return;
+      attachedVideos.add(video);
+      createWidget(video);
+    });
+  }
+
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message.type === "HOANGIDM_SCRAPE_NOW") {
+      sendResponse(collectPageMeta());
+      return false;
+    }
+  });
+
+  const initialMeta = collectPageMeta();
+  if (initialMeta.thumbnail || initialMeta.duration > 0) {
+    chrome.runtime.sendMessage({ type: "HOANGIDM_VIDEO_META", ...initialMeta });
+  }
+
+  const observer = new MutationObserver(() => scanVideos());
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  scanVideos();
+})();

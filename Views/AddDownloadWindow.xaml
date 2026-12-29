@@ -1,0 +1,84 @@
+<Window x:Class="HoangIDM.Views.AddDownloadWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Thêm tác vụ tải mới - HoangIDM"
+        Icon="pack://application:,,,/Assets/hoangidm.ico"
+        Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI">
+    <Border Padding="24">
+        <StackPanel>
+            <TextBlock Text="Thêm link tải mới" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <TextBlock Text="Hỗ trợ file trực tiếp (HTTP/HTTPS) hoặc video công khai không DRM (yt-dlp)"
+                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,18"/>
+
+            <TextBlock Text="Đường dẫn (URL)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="UrlBox" Style="{StaticResource ModernTextBox}" TextChanged="UrlBox_TextChanged"/>
+                <Button Grid.Column="1" Content="Dán" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="PasteButton_Click" Padding="14,7"/>
+            </Grid>
+
+            <TextBlock Text="Chế độ tải" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                <RadioButton x:Name="DirectRadio" Content="Link trực tiếp (HTTP/HTTPS)" IsChecked="True" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,22,0" Checked="ModeRadio_Changed"/>
+                <RadioButton x:Name="YtDlpRadio" Content="Video công khai không DRM (yt-dlp)" Foreground="{DynamicResource TextPrimaryBrush}" Checked="ModeRadio_Changed"/>
+            </StackPanel>
+
+            <TextBlock Text="Tên file" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <TextBox x:Name="FileNameBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,14"/>
+
+            <TextBlock Text="Thư mục lưu" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="FolderBox" Style="{StaticResource ModernTextBox}"/>
+                <Button Grid.Column="1" Content="Chọn..." Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="BrowseButton_Click"/>
+            </Grid>
+
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Text="Số luồng tải (đa luồng)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="SegmentsCombo" Height="34" Padding="8,4" FontSize="13">
+                        <ComboBoxItem Content="1 luồng" Tag="1"/>
+                        <ComboBoxItem Content="4 luồng" Tag="4"/>
+                        <ComboBoxItem Content="8 luồng" Tag="8" IsSelected="True"/>
+                        <ComboBoxItem Content="16 luồng" Tag="16"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Chất lượng (yt-dlp)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="QualityCombo" Height="34" Padding="8,4" FontSize="13" IsEnabled="False">
+                        <ComboBoxItem Content="Tốt nhất" Tag="best" IsSelected="True"/>
+                        <ComboBoxItem Content="1080p Full HD" Tag="1080p"/>
+                        <ComboBoxItem Content="720p HD" Tag="720p"/>
+                        <ComboBoxItem Content="Chỉ âm thanh (MP3)" Tag="audio"/>
+                    </ComboBox>
+                </StackPanel>
+            </Grid>
+
+            <TextBlock x:Name="HintText" FontSize="12" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                <Button Content="Hủy" Style="{StaticResource SecondaryButton}" Click="CancelButton_Click" Margin="0,0,8,0" MinWidth="80"/>
+                <Button Content="Tải sau" Style="{StaticResource SecondaryButton}" Click="QueueButton_Click" Margin="0,0,8,0" MinWidth="90"/>
+                <Button Content="▶ Tải ngay" Style="{StaticResource PrimaryButton}" Click="StartNowButton_Click" MinWidth="120"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
