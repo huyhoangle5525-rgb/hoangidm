@@ -1,5 +1,5 @@
 {
-  "version": "2.0.2",
+  "version": "2.0.3",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Hiển thị số phiên bản hiện tại ở góc trên bên trái trong app."
+  "notes": "Báo lỗi rõ ràng khi tải nhầm trang chủ (0 byte) thay vì báo hoàn tất giả."
 }

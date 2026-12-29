@@ -207,14 +207,22 @@ public class YtDlpService
             throw new InvalidOperationException(HumanizeError(lastError, proc.ExitCode));
         }
 
-        item.DetailNote = string.Empty;
-        item.SpeedBytesPerSec = 0;
-        item.ManualPercent = 100;
         if (item.TotalBytes <= 0 && !string.IsNullOrEmpty(item.FullPath) && File.Exists(item.FullPath))
         {
             item.TotalBytes = new FileInfo(item.FullPath).Length;
             item.DownloadedBytes = item.TotalBytes;
         }
+
+        if (item.TotalBytes <= 0 && item.DownloadedBytes <= 0 &&
+            (string.IsNullOrEmpty(item.FullPath) || !File.Exists(item.FullPath)))
+        {
+            throw new InvalidOperationException(
+                "Không tìm thấy video ở đường dẫn này — hãy mở thẳng trang phát video (ví dụ youtube.com/watch?v=...) thay vì trang chủ.");
+        }
+
+        item.DetailNote = string.Empty;
+        item.SpeedBytesPerSec = 0;
+        item.ManualPercent = 100;
         onProgress(item);
     }
 
