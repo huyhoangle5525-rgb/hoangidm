@@ -1,5 +1,8 @@
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
@@ -13,17 +16,21 @@ public partial class AddDownloadWindow : Window
 {
     public DownloadItem? CreatedItem { get; private set; }
     public bool StartImmediately { get; private set; }
+    private readonly AppSettings _settings;
     private readonly string _referer;
     private readonly string _previewTitle;
     private readonly string _previewThumbnail;
     private readonly int _previewDuration;
     private readonly string _previewResolution;
+    private readonly string? _preferredMode;
     private CancellationTokenSource? _thumbCts;
 
     private static readonly HttpClient PreviewHttp = new()
     {
-        Timeout = TimeSpan.FromSeconds(6)
+        Timeout = TimeSpan.FromSeconds(8)
     };
+
+    private static readonly string PreviewLogPath = Path.Combine(StorageService.AppDataDir, "preview_debug.log");
 
     public AddDownloadWindow(
         AppSettings settings,
@@ -37,6 +44,8 @@ public partial class AddDownloadWindow : Window
         string? resolution = null)
     {
         InitializeComponent();
+        _settings = settings;
+        _preferredMode = preferredMode;
         _referer = referer ?? string.Empty;
         _previewTitle = (title ?? string.Empty).Trim();
         _previewThumbnail = (thumbnail ?? string.Empty).Trim();
@@ -91,34 +100,74 @@ public partial class AddDownloadWindow : Window
         };
     }
 
+    private static void LogPreview(string message)
+    {
+        try
+        {
+            Directory.CreateDirectory(StorageService.AppDataDir);
+            var line = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}";
+            File.AppendAllText(PreviewLogPath, line, Encoding.UTF8);
+        }
+        catch { }
+    }
+
+    private static string? ExtractYouTubeId(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return null;
+        var m = Regex.Match(url, @"(?:youtube\.com/(?:watch\?.*?v=|shorts/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})");
+        return m.Success ? m.Groups[1].Value : null;
+    }
+
+    private static bool LooksLikeVideoUrl(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return false;
+        var lower = url.ToLowerInvariant();
+        return lower.Contains(".mp4") || lower.Contains(".webm") || lower.Contains(".mov") ||
+               lower.Contains(".mkv") || lower.Contains(".m3u8") || lower.Contains(".mpd");
+    }
+
     private void SetupPreviewCard(string? url, string? preferredMode)
     {
+        var ytId = ExtractYouTubeId(url) ?? ExtractYouTubeId(_referer);
+        bool isYtMode = string.Equals(preferredMode, "ytdlp", StringComparison.OrdinalIgnoreCase) || YtDlpRadio.IsChecked == true;
         bool hasPreview =
             !string.IsNullOrWhiteSpace(_previewThumbnail) ||
             !string.IsNullOrWhiteSpace(_previewTitle) ||
             _previewDuration > 0 ||
-            !string.IsNullOrWhiteSpace(_previewResolution);
+            !string.IsNullOrWhiteSpace(_previewResolution) ||
+            ytId != null ||
+            isYtMode ||
+            LooksLikeVideoUrl(url);
 
-        if (!hasPreview) return;
+        if (!hasPreview || string.IsNullOrWhiteSpace(url)) return;
 
         PreviewCard.Visibility = Visibility.Visible;
         PreviewTitleText.Text = !string.IsNullOrWhiteSpace(_previewTitle)
             ? _previewTitle
-            : DownloadEngine.GuessFileNameFromUrl(url ?? string.Empty);
+            : DownloadEngine.GuessFileNameFromUrl(url);
 
+        UpdatePreviewMetaText(url, preferredMode, _previewResolution, _previewDuration);
+
+        PreviewStatusText.Visibility = Visibility.Visible;
+        _thumbCts = new CancellationTokenSource();
+        _ = ResolveAndLoadThumbnailAsync(url, ytId, isYtMode, _thumbCts.Token);
+    }
+
+    private void UpdatePreviewMetaText(string url, string? mode, string? resolution, int duration)
+    {
         var metaParts = new List<string>
         {
-            string.Equals(preferredMode, "ytdlp", StringComparison.OrdinalIgnoreCase)
+            string.Equals(mode, "ytdlp", StringComparison.OrdinalIgnoreCase)
                 ? "Stream (yt-dlp)"
                 : "Video trực tiếp"
         };
 
-        if (!string.IsNullOrWhiteSpace(_previewResolution))
-            metaParts.Add(_previewResolution);
+        if (!string.IsNullOrWhiteSpace(resolution))
+            metaParts.Add(resolution);
 
-        if (_previewDuration > 0)
+        if (duration > 0)
         {
-            var durStr = FormatDuration(_previewDuration);
+            var durStr = FormatDuration(duration);
             metaParts.Add(durStr);
             PreviewDurationText.Text = durStr;
             PreviewDurationBadge.Visibility = Visibility.Visible;
@@ -128,15 +177,77 @@ public partial class AddDownloadWindow : Window
             metaParts.Add(uri.Host.Replace("www.", ""));
 
         PreviewMetaText.Text = string.Join("  •  ", metaParts);
+    }
 
-        if (!string.IsNullOrWhiteSpace(_previewThumbnail))
+    private async Task ResolveAndLoadThumbnailAsync(string url, string? ytId, bool isYtMode, CancellationToken ct)
+    {
+        try
         {
-            _thumbCts = new CancellationTokenSource();
-            _ = LoadPreviewThumbnailAsync(_previewThumbnail, _thumbCts.Token);
+            // 1. Try thumbnail sent directly by extension (base64 data URI or http(s) URL)
+            if (!string.IsNullOrWhiteSpace(_previewThumbnail))
+            {
+                if (await TryLoadThumbnailSourceAsync(_previewThumbnail, ct))
+                    return;
+            }
+
+            // 2. YouTube fast direct JPEG thumbnail (always reliable & instant)
+            if (!string.IsNullOrWhiteSpace(ytId) && !ct.IsCancellationRequested)
+            {
+                var ytThumb = $"https://i.ytimg.com/vi/{ytId}/hqdefault.jpg";
+                if (await TryLoadThumbnailSourceAsync(ytThumb, ct))
+                    return;
+            }
+
+            // 3. Fallback for yt-dlp mode: query real thumbnail/duration/title via yt-dlp
+            if (isYtMode && !ct.IsCancellationRequested)
+            {
+                var info = await QueryYtDlpPreviewAsync(url, ct);
+                if (info != null && !ct.IsCancellationRequested)
+                {
+                    await Dispatcher.InvokeAsync(() =>
+                    {
+                        if (!string.IsNullOrWhiteSpace(info.Value.title) &&
+                            (string.IsNullOrWhiteSpace(_previewTitle) || _previewTitle.StartsWith("http")))
+                        {
+                            PreviewTitleText.Text = info.Value.title;
+                        }
+                        if (info.Value.duration > 0 && _previewDuration <= 0)
+                        {
+                            UpdatePreviewMetaText(url, "ytdlp", _previewResolution, info.Value.duration);
+                        }
+                    });
+
+                    if (!string.IsNullOrWhiteSpace(info.Value.thumbnail) &&
+                        await TryLoadThumbnailSourceAsync(info.Value.thumbnail, ct))
+                    {
+                        return;
+                    }
+                }
+            }
+
+            // 4. Fallback for direct video / HLS stream: extract 1 frame with ffmpeg
+            if (!ct.IsCancellationRequested && LooksLikeVideoUrl(url))
+            {
+                var frameBmp = await ExtractRemoteFrameWithFfmpegAsync(url, ct);
+                if (frameBmp != null && !ct.IsCancellationRequested)
+                {
+                    await ShowPreviewBitmapAsync(frameBmp);
+                    return;
+                }
+            }
+
+            await Dispatcher.InvokeAsync(() => PreviewStatusText.Visibility = Visibility.Collapsed);
+            LogPreview($"No thumbnail resolved for url={url} extThumbLen={_previewThumbnail.Length}");
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            LogPreview($"ResolveAndLoadThumbnailAsync error: {ex.Message}");
+            await Dispatcher.InvokeAsync(() => PreviewStatusText.Visibility = Visibility.Collapsed);
         }
     }
 
-    private async Task LoadPreviewThumbnailAsync(string source, CancellationToken ct)
+    private async Task<bool> TryLoadThumbnailSourceAsync(string source, CancellationToken ct)
     {
         try
         {
@@ -161,13 +272,44 @@ public partial class AddDownloadWindow : Window
                     req.Headers.TryAddWithoutValidation("Referer", _referer);
 
                 using var resp = await PreviewHttp.SendAsync(req, HttpCompletionOption.ResponseContentRead, ct);
-                if (!resp.IsSuccessStatusCode) return;
+                if (!resp.IsSuccessStatusCode)
+                {
+                    LogPreview($"HTTP {(int)resp.StatusCode} fetching thumb: {source}");
+                    return false;
+                }
                 bytes = await resp.Content.ReadAsByteArrayAsync(ct);
             }
 
-            if (bytes == null || bytes.Length == 0 || ct.IsCancellationRequested) return;
+            if (bytes == null || bytes.Length == 0 || ct.IsCancellationRequested) return false;
 
-            var bmp = await Task.Run(() =>
+            BitmapImage? bmp = await TryDecodeBitmapAsync(bytes, ct);
+            if (bmp == null && !ct.IsCancellationRequested)
+            {
+                // WPF BitmapImage cannot decode WebP/AVIF natively on all Windows builds -> convert to JPEG via ffmpeg
+                bmp = await ConvertBytesToBitmapWithFfmpegAsync(bytes, ct);
+            }
+
+            if (bmp == null || ct.IsCancellationRequested) return false;
+
+            await ShowPreviewBitmapAsync(bmp);
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+        catch (Exception ex)
+        {
+            LogPreview($"TryLoadThumbnailSourceAsync error ({source[..Math.Min(80, source.Length)]}): {ex.Message}");
+            return false;
+        }
+    }
+
+    private static async Task<BitmapImage?> TryDecodeBitmapAsync(byte[] bytes, CancellationToken ct)
+    {
+        try
+        {
+            return await Task.Run(() =>
             {
                 using var ms = new MemoryStream(bytes);
                 var image = new BitmapImage();
@@ -179,20 +321,173 @@ public partial class AddDownloadWindow : Window
                 image.Freeze();
                 return image;
             }, ct);
-
-            if (ct.IsCancellationRequested) return;
-
-            await Dispatcher.InvokeAsync(() =>
-            {
-                PreviewImage.Source = bmp;
-                PreviewImage.Visibility = Visibility.Visible;
-                PreviewFallback.Visibility = Visibility.Collapsed;
-            });
         }
         catch
         {
-            // Keep the clean vector fallback icon if preview image cannot be fetched
+            return null;
         }
+    }
+
+    private async Task<BitmapImage?> ConvertBytesToBitmapWithFfmpegAsync(byte[] bytes, CancellationToken ct)
+    {
+        var tmpIn = Path.Combine(Path.GetTempPath(), $"hidm_prev_in_{Guid.NewGuid():N}");
+        var tmpOut = Path.Combine(Path.GetTempPath(), $"hidm_prev_out_{Guid.NewGuid():N}.jpg");
+        try
+        {
+            await File.WriteAllBytesAsync(tmpIn, bytes, ct);
+            var ffmpeg = string.IsNullOrWhiteSpace(_settings.FfmpegPath) ? "ffmpeg" : _settings.FfmpegPath;
+            var psi = new ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = $"-y -i \"{tmpIn}\" -frames:v 1 -vf \"scale=240:-1\" -q:v 4 \"{tmpOut}\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+
+            using var proc = Process.Start(psi);
+            if (proc == null) return null;
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(6));
+            try
+            {
+                await proc.WaitForExitAsync(timeoutCts.Token);
+            }
+            catch
+            {
+                try { if (!proc.HasExited) proc.Kill(true); } catch { }
+                return null;
+            }
+
+            if (proc.ExitCode != 0 || !File.Exists(tmpOut) || new FileInfo(tmpOut).Length == 0)
+                return null;
+
+            var jpgBytes = await File.ReadAllBytesAsync(tmpOut, ct);
+            return await TryDecodeBitmapAsync(jpgBytes, ct);
+        }
+        catch (Exception ex)
+        {
+            LogPreview($"ffmpeg convert error: {ex.Message}");
+            return null;
+        }
+        finally
+        {
+            try { if (File.Exists(tmpIn)) File.Delete(tmpIn); } catch { }
+            try { if (File.Exists(tmpOut)) File.Delete(tmpOut); } catch { }
+        }
+    }
+
+    private async Task<BitmapImage?> ExtractRemoteFrameWithFfmpegAsync(string url, CancellationToken ct)
+    {
+        var tmpOut = Path.Combine(Path.GetTempPath(), $"hidm_prev_frame_{Guid.NewGuid():N}.jpg");
+        try
+        {
+            var ffmpeg = string.IsNullOrWhiteSpace(_settings.FfmpegPath) ? "ffmpeg" : _settings.FfmpegPath;
+            var refererArg = !string.IsNullOrWhiteSpace(_referer) ? $"-headers \"Referer: {_referer}\\r\\n\" " : "";
+            var psi = new ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = $"-y {refererArg}-ss 00:00:01 -i \"{url}\" -frames:v 1 -vf \"scale=240:-1\" -q:v 4 \"{tmpOut}\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+
+            using var proc = Process.Start(psi);
+            if (proc == null) return null;
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(8));
+            try
+            {
+                await proc.WaitForExitAsync(timeoutCts.Token);
+            }
+            catch
+            {
+                try { if (!proc.HasExited) proc.Kill(true); } catch { }
+                return null;
+            }
+
+            if (proc.ExitCode != 0 || !File.Exists(tmpOut) || new FileInfo(tmpOut).Length == 0)
+                return null;
+
+            var jpgBytes = await File.ReadAllBytesAsync(tmpOut, ct);
+            return await TryDecodeBitmapAsync(jpgBytes, ct);
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            try { if (File.Exists(tmpOut)) File.Delete(tmpOut); } catch { }
+        }
+    }
+
+    private async Task<(string thumbnail, int duration, string title)?> QueryYtDlpPreviewAsync(string url, CancellationToken ct)
+    {
+        try
+        {
+            var ytDlp = string.IsNullOrWhiteSpace(_settings.YtDlpPath) ? "yt-dlp" : _settings.YtDlpPath;
+            var refArg = !string.IsNullOrWhiteSpace(_referer) ? $"--referer \"{_referer}\" " : "";
+            var psi = new ProcessStartInfo
+            {
+                FileName = ytDlp,
+                Arguments = $"--no-playlist --encoding utf-8 {refArg}--print \"%(thumbnail)s|%(duration)s|%(title)s\" \"{url}\"",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
+                CreateNoWindow = true
+            };
+            psi.Environment["PYTHONUTF8"] = "1";
+
+            using var proc = Process.Start(psi);
+            if (proc == null) return null;
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(10));
+
+            var output = await proc.StandardOutput.ReadToEndAsync(timeoutCts.Token);
+            try { await proc.WaitForExitAsync(timeoutCts.Token); }
+            catch
+            {
+                try { if (!proc.HasExited) proc.Kill(true); } catch { }
+                return null;
+            }
+
+            var line = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            if (string.IsNullOrWhiteSpace(line)) return null;
+
+            var parts = line.Split('|', 3);
+            var thumb = parts.Length > 0 && parts[0] != "NA" ? parts[0].Trim() : string.Empty;
+            int dur = 0;
+            if (parts.Length > 1 && double.TryParse(parts[1].Trim(), System.Globalization.CultureInfo.InvariantCulture, out var d))
+                dur = (int)Math.Round(d);
+            var title = parts.Length > 2 && parts[2] != "NA" ? parts[2].Trim() : string.Empty;
+
+            return (thumb, dur, title);
+        }
+        catch (Exception ex)
+        {
+            LogPreview($"yt-dlp preview query error: {ex.Message}");
+            return null;
+        }
+    }
+
+    private async Task ShowPreviewBitmapAsync(BitmapImage bmp)
+    {
+        await Dispatcher.InvokeAsync(() =>
+        {
+            PreviewImage.Source = bmp;
+            PreviewImage.Visibility = Visibility.Visible;
+            PreviewFallback.Visibility = Visibility.Collapsed;
+            PreviewStatusText.Visibility = Visibility.Collapsed;
+        });
     }
 
     private static string FormatDuration(int totalSeconds)

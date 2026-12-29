@@ -41,14 +41,23 @@
                             BorderThickness="1">
                         <Grid>
                             <!-- Fallback vector play icon -->
-                            <Path x:Name="PreviewFallback"
-                                  Data="M 6,4 L 18,12 L 6,20 Z"
-                                  Fill="{DynamicResource TextMutedBrush}"
-                                  Opacity="0.65"
-                                  Width="20" Height="20"
-                                  Stretch="Uniform"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center"/>
+                            <StackPanel x:Name="PreviewFallback"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+                                <Path Data="M 6,4 L 18,12 L 6,20 Z"
+                                      Fill="{DynamicResource TextMutedBrush}"
+                                      Opacity="0.65"
+                                      Width="16" Height="16"
+                                      Stretch="Uniform"
+                                      HorizontalAlignment="Center"/>
+                                <TextBlock x:Name="PreviewStatusText"
+                                           Text="Đang tải..."
+                                           FontSize="9"
+                                           Foreground="{DynamicResource TextMutedBrush}"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,3,0,0"
+                                           Visibility="Collapsed"/>
+                            </StackPanel>
 
                             <Image x:Name="PreviewImage"
                                    Stretch="UniformToFill"

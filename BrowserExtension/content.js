@@ -40,6 +40,28 @@
     return `${val.toFixed(val >= 100 ? 0 : 1)} ${units[i]}`;
   }
 
+  function resolveAbsoluteUrl(raw) {
+    if (!raw) return "";
+    try {
+      const u = new URL(raw, location.href);
+      return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function getYouTubeThumb(video) {
+    try {
+      const info = resolveVideoInfo(video);
+      const candidates = [info?.url || "", location.href];
+      for (const c of candidates) {
+        const m = c.match(/(?:youtube\.com\/(?:watch\?.*?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (m && m[1]) return `https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`;
+      }
+    } catch {}
+    return "";
+  }
+
   function getPagePoster() {
     const selectors = [
       'meta[property="og:image"]',
@@ -49,8 +71,8 @@
     ];
     for (const sel of selectors) {
       const el = document.querySelector(sel);
-      const val = el?.getAttribute("content") || el?.getAttribute("href") || "";
-      if (val.startsWith("http://") || val.startsWith("https://")) return val;
+      const abs = resolveAbsoluteUrl(el?.getAttribute("content") || el?.getAttribute("href") || "");
+      if (abs) return abs;
     }
     return "";
   }
@@ -73,8 +95,10 @@
   }
 
   function getBestThumbnail(video) {
-    const posterRaw = video?.getAttribute("poster") || "";
-    if (posterRaw.startsWith("http://") || posterRaw.startsWith("https://")) return posterRaw;
+    const posterAbs = resolveAbsoluteUrl(video?.getAttribute("poster") || "");
+    if (posterAbs) return posterAbs;
+    const ytThumb = getYouTubeThumb(video);
+    if (ytThumb) return ytThumb;
     const frame = captureVideoFrame(video);
     if (frame) return frame;
     return getPagePoster();
