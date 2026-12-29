@@ -105,9 +105,28 @@ public class DownloadEngine
         return result;
     }
 
+    private static string StripRangeQueryParams(string url)
+    {
+        try
+        {
+            var uri = new Uri(url);
+            if (!uri.Query.Contains("bytestart=", StringComparison.OrdinalIgnoreCase) &&
+                !uri.Query.Contains("byteend=", StringComparison.OrdinalIgnoreCase))
+                return url;
+
+            var parts = uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
+                .Where(p => !p.StartsWith("bytestart=", StringComparison.OrdinalIgnoreCase) &&
+                            !p.StartsWith("byteend=", StringComparison.OrdinalIgnoreCase));
+            var builder = new UriBuilder(uri) { Query = string.Join("&", parts) };
+            return builder.Uri.ToString();
+        }
+        catch { return url; }
+    }
+
     public async Task DownloadAsync(DownloadItem item, Action<DownloadItem> onProgress, CancellationToken ct)
     {
         Directory.CreateDirectory(item.SaveFolder);
+        item.Url = StripRangeQueryParams(item.Url);
 
         if (item.TotalBytes <= 0 && item.Segments.Count == 0)
         {
@@ -124,9 +143,25 @@ public class DownloadEngine
         }
 
         if (item.SupportsRange && item.TotalBytes > 1024 * 64 && item.SegmentCount > 1)
-            await DownloadSegmentedAsync(item, onProgress, ct);
+        {
+            try
+            {
+                await DownloadSegmentedAsync(item, onProgress, ct);
+            }
+            catch (NotSupportedException)
+            {
+                // Server ignored HTTP Range header and returned 200 OK; safely fallback to single stream
+                StorageService.DeleteParts(item.Id);
+                item.Segments = new List<SegmentState>();
+                item.DownloadedBytes = 0;
+                item.SupportsRange = false;
+                await DownloadSingleStreamAsync(item, onProgress, ct);
+            }
+        }
         else
+        {
             await DownloadSingleStreamAsync(item, onProgress, ct);
+        }
     }
 
     private async Task DownloadSegmentedAsync(DownloadItem item, Action<DownloadItem> onProgress, CancellationToken ct)
@@ -232,6 +267,8 @@ public class DownloadEngine
         req.Headers.Range = new RangeHeaderValue(seg.Start + seg.Downloaded, seg.End);
         using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct);
         resp.EnsureSuccessStatusCode();
+        if (resp.StatusCode != HttpStatusCode.PartialContent)
+            throw new NotSupportedException("Server ignored HTTP Range header.");
 
         await using var stream = await resp.Content.ReadAsStreamAsync(ct);
         await using var fs = new FileStream(

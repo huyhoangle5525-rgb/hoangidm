@@ -94,9 +94,21 @@
       return { url: src, mode: "direct", title: document.title || "" };
     }
 
-    // For non-DRM public pages using blob:/MSE, offer sending the page URL to yt-dlp mode
+    // For non-DRM public pages using blob:/MSE, try grabbing a real video link if on a feed/homepage
     if (location.href.startsWith("http://") || location.href.startsWith("https://")) {
-      return { url: location.href, mode: "ytdlp", title: document.title || "" };
+      let pageUrl = location.href;
+      try {
+        const u = new URL(location.href);
+        if ((u.hostname.includes("youtube.com") || u.hostname.includes("youtu.be")) &&
+            (u.pathname === "/" || u.pathname === "")) {
+          // Look for nearest /watch?v= or /shorts/ anchor inside parent card or main page
+          const card = video.closest("ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-reel-item-renderer, ytd-watch-flexy");
+          const link = card?.querySelector('a[href*="/watch?v="], a[href*="/shorts/"]') ||
+                       document.querySelector('ytd-watch-flexy a[href*="/watch?v="]');
+          if (link?.href) pageUrl = link.href;
+        }
+      } catch {}
+      return { url: pageUrl, mode: "ytdlp", title: document.title || "" };
     }
 
     return null;

@@ -1,5 +1,5 @@
 {
-  "version": "2.0.3",
+  "version": "2.0.4",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Báo lỗi rõ ràng khi tải nhầm trang chủ (0 byte) thay vì báo hoàn tất giả."
+  "notes": "Sửa lỗi file video Facebook bị hỏng do tải trùng chunk bytestart/byteend và kiểm tra nghiêm ngặt HTTP 206."
 }

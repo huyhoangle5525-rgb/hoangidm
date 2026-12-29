@@ -81,7 +81,7 @@ public class LocalBridgeServer : IDisposable
                 if (string.Equals(req.QueryString["source"], "ext", StringComparison.OrdinalIgnoreCase))
                     LastExtensionSeenUtc = DateTime.UtcNow;
 
-                await WriteJsonAsync(res, 200, new { ok = true, app = "HoangIDM", version = "2.0.3" });
+                await WriteJsonAsync(res, 200, new { ok = true, app = "HoangIDM", version = "2.0.4" });
                 return;
             }
 

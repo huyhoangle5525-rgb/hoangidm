@@ -46,6 +46,19 @@ function getCleanPath(urlStr) {
   }
 }
 
+function normalizeMediaUrl(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    // Facebook/Instagram DASH players request byte ranges via query params; strip them to get the full file
+    if (u.searchParams.has("bytestart") || u.searchParams.has("byteend")) {
+      u.searchParams.delete("bytestart");
+      u.searchParams.delete("byteend");
+      return u.toString();
+    }
+  } catch {}
+  return urlStr;
+}
+
 function guessLabel(urlStr, contentType, isPlaylist) {
   try {
     const u = new URL(urlStr);
@@ -112,12 +125,13 @@ chrome.webRequest.onHeadersReceived.addListener(
     if (path.endsWith(".ts") || path.endsWith(".m4s")) return;
     if (!isPlaylist && contentLength > 0 && contentLength < MIN_DIRECT_MEDIA_BYTES) return;
 
+    const cleanUrl = isPlaylist ? url : normalizeMediaUrl(url);
     addDetectedMedia(details.tabId, {
-      url,
+      url: cleanUrl,
       mode: isPlaylist ? "ytdlp" : "direct",
       type: isPlaylist ? "stream" : isDirectVideo ? "video" : "audio",
-      size: contentLength,
-      label: guessLabel(url, contentType, isPlaylist),
+      size: cleanUrl !== url ? 0 : contentLength,
+      label: guessLabel(cleanUrl, contentType, isPlaylist),
       thumbnail: "",
       duration: 0,
       time: Date.now()
