@@ -211,7 +211,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       title: message.title || "",
       mode: message.mode || "direct",
       quality: message.quality || "best",
-      referer: message.referer || sender.tab?.url || ""
+      referer: message.referer || sender.tab?.url || "",
+      thumbnail: message.thumbnail || "",
+      duration: Number.isFinite(message.duration) && message.duration > 0 ? Math.round(message.duration) : 0,
+      resolution: message.resolution || ""
     };
 
     const controller = new AbortController();
@@ -227,7 +230,20 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       .then((data) => { clearTimeout(timer); sendResponse(data); })
       .catch(() => {
         clearTimeout(timer);
-        const params = new URLSearchParams(payload);
+        const protoPayload = {
+          url: payload.url,
+          title: payload.title,
+          mode: payload.mode,
+          quality: payload.quality,
+          referer: payload.referer
+        };
+        // Avoid passing large base64 data URIs inside Windows hoangidm:// URLs
+        if (payload.thumbnail && (payload.thumbnail.startsWith("http://") || payload.thumbnail.startsWith("https://"))) {
+          protoPayload.thumbnail = payload.thumbnail;
+        }
+        if (payload.duration > 0) protoPayload.duration = String(payload.duration);
+        if (payload.resolution) protoPayload.resolution = payload.resolution;
+        const params = new URLSearchParams(protoPayload);
         sendResponse({ ok: true, launched: true, protoUrl: `hoangidm://add?${params.toString()}` });
       });
     return true;

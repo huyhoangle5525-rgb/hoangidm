@@ -8,14 +8,99 @@
         ResizeMode="NoResize"
         Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
-        FontFamily="Segoe UI">
+        FontFamily="Segoe UI Variable Text, Segoe UI">
     <Border Padding="24">
         <StackPanel>
-            <TextBlock Text="Thêm link tải mới" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <TextBlock Text="Thêm link tải mới" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,4"/>
             <TextBlock Text="Hỗ trợ file trực tiếp (HTTP/HTTPS) hoặc video công khai không DRM (yt-dlp)"
-                       FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,18"/>
+                       FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,16"/>
 
-            <TextBlock Text="Đường dẫn (URL)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <!-- Video Preview Card (shown when opened from extension or metadata available) -->
+            <Border x:Name="PreviewCard"
+                    Visibility="Collapsed"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushTheme}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="10"
+                    Margin="0,0,0,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="120"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 16:9 Thumbnail -->
+                    <Border Grid.Column="0"
+                            Width="120" Height="68"
+                            CornerRadius="6"
+                            ClipToBounds="True"
+                            Background="{DynamicResource BgBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1">
+                        <Grid>
+                            <!-- Fallback vector play icon -->
+                            <Path x:Name="PreviewFallback"
+                                  Data="M 6,4 L 18,12 L 6,20 Z"
+                                  Fill="{DynamicResource TextMutedBrush}"
+                                  Opacity="0.65"
+                                  Width="20" Height="20"
+                                  Stretch="Uniform"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+
+                            <Image x:Name="PreviewImage"
+                                   Stretch="UniformToFill"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   Visibility="Collapsed"/>
+
+                            <!-- Duration pill -->
+                            <Border x:Name="PreviewDurationBadge"
+                                    Visibility="Collapsed"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Bottom"
+                                    Margin="0,0,4,4"
+                                    Padding="5,2"
+                                    CornerRadius="4"
+                                    Background="#CC0A0A0B"
+                                    BorderBrush="#33FFFFFF"
+                                    BorderThickness="0.5">
+                                <TextBlock x:Name="PreviewDurationText"
+                                           FontSize="10"
+                                           FontWeight="Medium"
+                                           Foreground="#F4F4F5"
+                                           Typography.NumeralAlignment="Tabular"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Title + Meta -->
+                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="XEM TRƯỚC VIDEO"
+                                   FontSize="9.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Margin="0,0,0,3"/>
+                        <TextBlock x:Name="PreviewTitleText"
+                                   FontSize="12.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   TextWrapping="Wrap"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxHeight="36"
+                                   LineHeight="17"/>
+                        <TextBlock x:Name="PreviewMetaText"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Typography.NumeralAlignment="Tabular"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Đường dẫn (URL)" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
             <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -25,16 +110,16 @@
                 <Button Grid.Column="1" Content="Dán" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="PasteButton_Click" Padding="14,7"/>
             </Grid>
 
-            <TextBlock Text="Chế độ tải" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <TextBlock Text="Chế độ tải" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                 <RadioButton x:Name="DirectRadio" Content="Link trực tiếp (HTTP/HTTPS)" IsChecked="True" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,22,0" Checked="ModeRadio_Changed"/>
                 <RadioButton x:Name="YtDlpRadio" Content="Video công khai không DRM (yt-dlp)" Foreground="{DynamicResource TextPrimaryBrush}" Checked="ModeRadio_Changed"/>
             </StackPanel>
 
-            <TextBlock Text="Tên file" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <TextBlock Text="Tên file" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
             <TextBox x:Name="FileNameBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,14"/>
 
-            <TextBlock Text="Thư mục lưu" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
+            <TextBlock Text="Thư mục lưu" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
             <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -44,7 +129,7 @@
                 <Button Grid.Column="1" Content="Chọn..." Style="{StaticResource SecondaryButton}" Margin="8,0,0,0" Click="BrowseButton_Click"/>
             </Grid>
 
-            <Grid Margin="0,0,0,18">
+            <Grid Margin="0,0,0,16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="16"/>
@@ -52,8 +137,8 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-                    <TextBlock Text="Số luồng tải (đa luồng)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
-                    <ComboBox x:Name="SegmentsCombo" Height="34" Padding="8,4" FontSize="13">
+                    <TextBlock Text="Số luồng tải (đa luồng)" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="SegmentsCombo" Height="34" Padding="8,4" FontSize="12.5">
                         <ComboBoxItem Content="1 luồng" Tag="1"/>
                         <ComboBoxItem Content="4 luồng" Tag="4"/>
                         <ComboBoxItem Content="8 luồng" Tag="8" IsSelected="True"/>
@@ -62,8 +147,8 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Chất lượng (yt-dlp)" FontSize="12.5" FontWeight="Medium" Margin="0,0,0,6"/>
-                    <ComboBox x:Name="QualityCombo" Height="34" Padding="8,4" FontSize="13" IsEnabled="False">
+                    <TextBlock Text="Chất lượng (yt-dlp)" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="QualityCombo" Height="34" Padding="8,4" FontSize="12.5" IsEnabled="False">
                         <ComboBoxItem Content="Tốt nhất" Tag="best" IsSelected="True"/>
                         <ComboBoxItem Content="1080p Full HD" Tag="1080p"/>
                         <ComboBoxItem Content="720p HD" Tag="720p"/>
@@ -72,13 +157,15 @@
                 </StackPanel>
             </Grid>
 
-            <TextBlock x:Name="HintText" FontSize="12" Foreground="{DynamicResource WarningBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
+            <TextBlock x:Name="HintText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,12" Visibility="Collapsed"/>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
-                <Button Content="Hủy" Style="{StaticResource SecondaryButton}" Click="CancelButton_Click" Margin="0,0,8,0" MinWidth="80"/>
-                <Button Content="Tải sau" Style="{StaticResource SecondaryButton}" Click="QueueButton_Click" Margin="0,0,8,0" MinWidth="90"/>
-                <Button Content="▶ Tải ngay" Style="{StaticResource PrimaryButton}" Click="StartNowButton_Click" MinWidth="120"/>
-            </StackPanel>
+            <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,2,0,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Hủy" Style="{StaticResource SecondaryButton}" Click="CancelButton_Click" Margin="0,0,8,0" MinWidth="80"/>
+                    <Button Content="Tải sau" Style="{StaticResource SecondaryButton}" Click="QueueButton_Click" Margin="0,0,8,0" MinWidth="88"/>
+                    <Button Content="Tải ngay" Style="{StaticResource PrimaryButton}" Click="StartNowButton_Click" MinWidth="112"/>
+                </StackPanel>
+            </Border>
         </StackPanel>
     </Border>
 </Window>

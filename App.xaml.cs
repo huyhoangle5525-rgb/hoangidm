@@ -37,7 +37,7 @@ public partial class App : Application
             var payload = StartupPayload;
             StartupPayload = null;
             _ = main.Dispatcher.BeginInvoke(() =>
-                main.OpenFromExternal(payload.Url, payload.Mode, payload.Quality, payload.Referer));
+                main.OpenFromExternal(payload.Url, payload.Mode, payload.Quality, payload.Referer, payload.Title, payload.Thumbnail, payload.Duration, payload.Resolution));
         }
     }
 
@@ -52,7 +52,10 @@ public partial class App : Application
                 title = payload.Title,
                 mode = payload.Mode,
                 quality = payload.Quality,
-                referer = payload.Referer
+                referer = payload.Referer,
+                thumbnail = payload.Thumbnail,
+                duration = payload.Duration,
+                resolution = payload.Resolution
             });
             using var content = new StringContent(json, Encoding.UTF8, "application/json");
             var resp = await http.PostAsync($"http://127.0.0.1:{LocalBridgeServer.Port}/add", content);

@@ -12,6 +12,9 @@ public class BridgeAddRequest
     public string? Mode { get; set; }    // "direct" or "ytdlp"
     public string? Quality { get; set; } // "best", "1080p", "720p", "audio"
     public string? Referer { get; set; }
+    public string? Thumbnail { get; set; }
+    public int Duration { get; set; }
+    public string? Resolution { get; set; }
 }
 
 public class LocalBridgeServer : IDisposable
@@ -81,7 +84,7 @@ public class LocalBridgeServer : IDisposable
                 if (string.Equals(req.QueryString["source"], "ext", StringComparison.OrdinalIgnoreCase))
                     LastExtensionSeenUtc = DateTime.UtcNow;
 
-                await WriteJsonAsync(res, 200, new { ok = true, app = "HoangIDM", version = "3.0.0" });
+                await WriteJsonAsync(res, 200, new { ok = true, app = "HoangIDM", version = "3.1.0" });
                 return;
             }
 

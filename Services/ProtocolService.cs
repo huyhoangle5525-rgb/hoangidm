@@ -10,6 +10,9 @@ public class ProtocolPayload
     public string Mode { get; set; } = "direct";
     public string Quality { get; set; } = "best";
     public string Referer { get; set; } = string.Empty;
+    public string Thumbnail { get; set; } = string.Empty;
+    public int Duration { get; set; }
+    public string Resolution { get; set; } = string.Empty;
 }
 
 public static class ProtocolService
@@ -55,13 +58,26 @@ public static class ProtocolService
                     (validTarget.Scheme != Uri.UriSchemeHttp && validTarget.Scheme != Uri.UriSchemeHttps))
                     return null;
 
+                var thumb = query["thumbnail"] ?? string.Empty;
+                if (!string.IsNullOrWhiteSpace(thumb) &&
+                    (!Uri.TryCreate(thumb, UriKind.Absolute, out var validThumb) ||
+                     (validThumb.Scheme != Uri.UriSchemeHttp && validThumb.Scheme != Uri.UriSchemeHttps)))
+                {
+                    thumb = string.Empty;
+                }
+
+                int.TryParse(query["duration"], out var duration);
+
                 return new ProtocolPayload
                 {
                     Url = targetUrl,
                     Title = query["title"] ?? string.Empty,
                     Mode = string.IsNullOrWhiteSpace(query["mode"]) ? "direct" : query["mode"]!,
                     Quality = string.IsNullOrWhiteSpace(query["quality"]) ? "best" : query["quality"]!,
-                    Referer = query["referer"] ?? string.Empty
+                    Referer = query["referer"] ?? string.Empty,
+                    Thumbnail = thumb,
+                    Duration = duration > 0 ? duration : 0,
+                    Resolution = query["resolution"] ?? string.Empty
                 };
             }
             catch

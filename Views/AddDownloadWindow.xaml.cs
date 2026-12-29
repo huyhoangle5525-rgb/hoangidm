@@ -1,5 +1,8 @@
+using System.IO;
+using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using HoangIDM.Models;
 using HoangIDM.Services;
 using Microsoft.Win32;
@@ -11,11 +14,35 @@ public partial class AddDownloadWindow : Window
     public DownloadItem? CreatedItem { get; private set; }
     public bool StartImmediately { get; private set; }
     private readonly string _referer;
+    private readonly string _previewTitle;
+    private readonly string _previewThumbnail;
+    private readonly int _previewDuration;
+    private readonly string _previewResolution;
+    private CancellationTokenSource? _thumbCts;
 
-    public AddDownloadWindow(AppSettings settings, string? initialUrl = null, string? preferredMode = null, string? preferredQuality = null, string? referer = null)
+    private static readonly HttpClient PreviewHttp = new()
+    {
+        Timeout = TimeSpan.FromSeconds(6)
+    };
+
+    public AddDownloadWindow(
+        AppSettings settings,
+        string? initialUrl = null,
+        string? preferredMode = null,
+        string? preferredQuality = null,
+        string? referer = null,
+        string? title = null,
+        string? thumbnail = null,
+        int duration = 0,
+        string? resolution = null)
     {
         InitializeComponent();
         _referer = referer ?? string.Empty;
+        _previewTitle = (title ?? string.Empty).Trim();
+        _previewThumbnail = (thumbnail ?? string.Empty).Trim();
+        _previewDuration = duration > 0 ? duration : 0;
+        _previewResolution = (resolution ?? string.Empty).Trim();
+
         FolderBox.Text = settings.DefaultDownloadFolder;
 
         foreach (ComboBoxItem item in SegmentsCombo.Items)
@@ -53,8 +80,128 @@ public partial class AddDownloadWindow : Window
             }
         }
 
+        SetupPreviewCard(initialUrl, preferredMode);
         SyncModeControls();
+
         Loaded += (_, _) => UrlBox.Focus();
+        Closed += (_, _) =>
+        {
+            try { _thumbCts?.Cancel(); } catch { }
+            _thumbCts?.Dispose();
+        };
+    }
+
+    private void SetupPreviewCard(string? url, string? preferredMode)
+    {
+        bool hasPreview =
+            !string.IsNullOrWhiteSpace(_previewThumbnail) ||
+            !string.IsNullOrWhiteSpace(_previewTitle) ||
+            _previewDuration > 0 ||
+            !string.IsNullOrWhiteSpace(_previewResolution);
+
+        if (!hasPreview) return;
+
+        PreviewCard.Visibility = Visibility.Visible;
+        PreviewTitleText.Text = !string.IsNullOrWhiteSpace(_previewTitle)
+            ? _previewTitle
+            : DownloadEngine.GuessFileNameFromUrl(url ?? string.Empty);
+
+        var metaParts = new List<string>
+        {
+            string.Equals(preferredMode, "ytdlp", StringComparison.OrdinalIgnoreCase)
+                ? "Stream (yt-dlp)"
+                : "Video trực tiếp"
+        };
+
+        if (!string.IsNullOrWhiteSpace(_previewResolution))
+            metaParts.Add(_previewResolution);
+
+        if (_previewDuration > 0)
+        {
+            var durStr = FormatDuration(_previewDuration);
+            metaParts.Add(durStr);
+            PreviewDurationText.Text = durStr;
+            PreviewDurationBadge.Visibility = Visibility.Visible;
+        }
+
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && !string.IsNullOrWhiteSpace(uri.Host))
+            metaParts.Add(uri.Host.Replace("www.", ""));
+
+        PreviewMetaText.Text = string.Join("  •  ", metaParts);
+
+        if (!string.IsNullOrWhiteSpace(_previewThumbnail))
+        {
+            _thumbCts = new CancellationTokenSource();
+            _ = LoadPreviewThumbnailAsync(_previewThumbnail, _thumbCts.Token);
+        }
+    }
+
+    private async Task LoadPreviewThumbnailAsync(string source, CancellationToken ct)
+    {
+        try
+        {
+            byte[]? bytes = null;
+
+            if (source.StartsWith("data:image/", StringComparison.OrdinalIgnoreCase))
+            {
+                var commaIdx = source.IndexOf(',');
+                if (commaIdx > 0 && source[..commaIdx].Contains(";base64", StringComparison.OrdinalIgnoreCase))
+                {
+                    var b64 = source[(commaIdx + 1)..];
+                    bytes = Convert.FromBase64String(b64);
+                }
+            }
+            else if (Uri.TryCreate(source, UriKind.Absolute, out var uri) &&
+                     (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+            {
+                using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+                req.Headers.TryAddWithoutValidation("User-Agent",
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
+                if (!string.IsNullOrWhiteSpace(_referer))
+                    req.Headers.TryAddWithoutValidation("Referer", _referer);
+
+                using var resp = await PreviewHttp.SendAsync(req, HttpCompletionOption.ResponseContentRead, ct);
+                if (!resp.IsSuccessStatusCode) return;
+                bytes = await resp.Content.ReadAsByteArrayAsync(ct);
+            }
+
+            if (bytes == null || bytes.Length == 0 || ct.IsCancellationRequested) return;
+
+            var bmp = await Task.Run(() =>
+            {
+                using var ms = new MemoryStream(bytes);
+                var image = new BitmapImage();
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.DecodePixelWidth = 240;
+                image.StreamSource = ms;
+                image.EndInit();
+                image.Freeze();
+                return image;
+            }, ct);
+
+            if (ct.IsCancellationRequested) return;
+
+            await Dispatcher.InvokeAsync(() =>
+            {
+                PreviewImage.Source = bmp;
+                PreviewImage.Visibility = Visibility.Visible;
+                PreviewFallback.Visibility = Visibility.Collapsed;
+            });
+        }
+        catch
+        {
+            // Keep the clean vector fallback icon if preview image cannot be fetched
+        }
+    }
+
+    private static string FormatDuration(int totalSeconds)
+    {
+        if (totalSeconds <= 0) return string.Empty;
+        var ts = TimeSpan.FromSeconds(totalSeconds);
+        return ts.TotalHours >= 1
+            ? $"{(int)ts.TotalHours}:{ts.Minutes:D2}:{ts.Seconds:D2}"
+            : $"{ts.Minutes:D2}:{ts.Seconds:D2}";
     }
 
     private void PasteButton_Click(object sender, RoutedEventArgs e)

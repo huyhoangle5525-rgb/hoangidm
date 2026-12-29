@@ -492,6 +492,12 @@
           }
         }
 
+        const previewThumb = getBestThumbnail(video);
+        const previewDuration = Number.isFinite(video.duration) && video.duration > 0 ? Math.round(video.duration) : 0;
+        const previewResolution = (video.videoWidth && video.videoHeight)
+          ? `${video.videoWidth}×${video.videoHeight}`
+          : "";
+
         chrome.runtime.sendMessage(
           {
             type: "HOANGIDM_ADD",
@@ -499,7 +505,10 @@
             title: info.title,
             mode: targetMode,
             quality: selectedQuality,
-            referer: location.href
+            referer: location.href,
+            thumbnail: previewThumb,
+            duration: previewDuration,
+            resolution: previewResolution
           },
           (resp) => {
             if (resp && resp.launched && resp.protoUrl) {

@@ -8,6 +8,7 @@ const pageTitleEl = document.getElementById("pageTitle");
 const pageMetaEl = document.getElementById("pageMeta");
 
 let currentTab = null;
+let currentPageMeta = null;
 
 function formatBytes(bytes) {
   if (!bytes || bytes <= 0) return "Chưa rõ dung lượng";
@@ -63,11 +64,21 @@ function appendDurationPill(container, durationSec) {
   container.appendChild(pill);
 }
 
-function sendToApp(url, title, mode, btn) {
+function sendToApp(url, title, mode, btn, metaOverride) {
   const original = btn.textContent;
   btn.textContent = "Đang gửi...";
   const referer = currentTab?.url || "";
-  chrome.runtime.sendMessage({ type: "HOANGIDM_ADD", url, title, mode, referer }, (resp) => {
+  const m = metaOverride || currentPageMeta || {};
+  chrome.runtime.sendMessage({
+    type: "HOANGIDM_ADD",
+    url,
+    title,
+    mode,
+    referer,
+    thumbnail: m.thumbnail || "",
+    duration: m.duration || 0,
+    resolution: m.resolution || ""
+  }, (resp) => {
     if (resp && resp.launched && resp.protoUrl) {
       // Open in active tab so Chrome reliably triggers the Windows hoangidm:// protocol dialog
       chrome.tabs.create({ url: resp.protoUrl, active: true });
@@ -134,7 +145,11 @@ function renderList(items, fallbackMeta) {
     btn.className = "dl-btn";
     btn.textContent = "⬇ Tải";
     btn.addEventListener("click", () => {
-      sendToApp(item.url, currentTab?.title || "", item.mode, btn);
+      sendToApp(item.url, currentTab?.title || "", item.mode, btn, {
+        thumbnail: thumbUrl || "",
+        duration: dur || 0,
+        resolution: item.resolution || fallbackMeta?.resolution || ""
+      });
     });
 
     row.appendChild(thumb);
@@ -219,6 +234,7 @@ chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
   });
 
   // Render immediately with cached data, then enrich with live scrape
+  currentPageMeta = bgData.meta || null;
   renderPageCard(currentTab, bgData.meta);
   renderList(bgData.items || [], bgData.meta);
 
@@ -231,6 +247,7 @@ chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
         resolution: liveMeta.resolution || bgData.meta?.resolution || "",
         title: liveMeta.title || bgData.meta?.title || currentTab.title || ""
       };
+      currentPageMeta = mergedMeta;
       renderPageCard(currentTab, mergedMeta);
       renderList(bgData.items || [], mergedMeta);
     }

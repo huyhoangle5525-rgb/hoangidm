@@ -154,19 +154,29 @@ public partial class MainWindow : Window
         }
     }
 
-    public void OpenFromExternal(string url, string? mode, string? quality, string? referer = null)
+    public void OpenFromExternal(
+        string url,
+        string? mode,
+        string? quality,
+        string? referer = null,
+        string? title = null,
+        string? thumbnail = null,
+        int duration = 0,
+        string? resolution = null)
     {
         ExtBanner.Visibility = Visibility.Collapsed;
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
         Topmost = true;
         Topmost = false;
-        OpenAddDialog(url, mode, quality, referer);
+        OpenAddDialog(url, mode, quality, referer, title, thumbnail, duration, resolution);
     }
 
     private void OnBridgeAddRequest(BridgeAddRequest req)
     {
-        Dispatcher.BeginInvoke(() => OpenFromExternal(req.Url, req.Mode, req.Quality, req.Referer));
+        Dispatcher.BeginInvoke(() => OpenFromExternal(
+            req.Url, req.Mode, req.Quality, req.Referer,
+            req.Title, req.Thumbnail, req.Duration, req.Resolution));
     }
 
     private void UiTimer_Tick(object? sender, EventArgs e)
@@ -290,9 +300,19 @@ public partial class MainWindow : Window
 
     private void AddLink_Click(object sender, RoutedEventArgs e) => OpenAddDialog(null, null, null, null);
 
-    private void OpenAddDialog(string? initialUrl, string? preferredMode = null, string? preferredQuality = null, string? referer = null)
+    private void OpenAddDialog(
+        string? initialUrl,
+        string? preferredMode = null,
+        string? preferredQuality = null,
+        string? referer = null,
+        string? title = null,
+        string? thumbnail = null,
+        int duration = 0,
+        string? resolution = null)
     {
-        var dlg = new AddDownloadWindow(_settings, initialUrl, preferredMode, preferredQuality, referer) { Owner = this };
+        var dlg = new AddDownloadWindow(
+            _settings, initialUrl, preferredMode, preferredQuality, referer,
+            title, thumbnail, duration, resolution) { Owner = this };
         if (dlg.ShowDialog() == true && dlg.CreatedItem != null)
         {
             var item = dlg.CreatedItem;
