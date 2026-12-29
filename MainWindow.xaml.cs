@@ -37,7 +37,6 @@ public partial class MainWindow : Window
     private readonly Random _rng = new();
     private readonly List<(UIElement Flake, double X, double Y, double SpeedY, double DriftX, double Phase)> _snowflakes = new();
     private readonly List<(System.Windows.Shapes.Line Seg, double Life)> _trailSegments = new();
-    private Point? _lastTrailPoint;
     private DateTime _lastFrameTime = DateTime.UtcNow;
 
     private static readonly string[] DirectFileExtensions =
@@ -90,54 +89,14 @@ public partial class MainWindow : Window
         {
             _isPointerDown = true;
             _pointerTarget = e.GetPosition(SnowCanvas);
-            _lastTrailPoint = _pointerTarget;
         };
         PreviewMouseMove += (_, e) =>
         {
             if (_isPointerDown)
-            {
-                var cur = e.GetPosition(SnowCanvas);
-                if (_snowEnabled && _lastTrailPoint.HasValue)
-                {
-                    var prev = _lastTrailPoint.Value;
-                    double dx = cur.X - prev.X;
-                    double dy = cur.Y - prev.Y;
-                    if (dx * dx + dy * dy >= 9)
-                    {
-                        var seg = new System.Windows.Shapes.Line
-                        {
-                            X1 = prev.X,
-                            Y1 = prev.Y,
-                            X2 = cur.X,
-                            Y2 = cur.Y,
-                            Stroke = new SolidColorBrush(Color.FromArgb(200, 125, 211, 252)),
-                            StrokeThickness = 2.6,
-                            StrokeStartLineCap = PenLineCap.Round,
-                            StrokeEndLineCap = PenLineCap.Round
-                        };
-                        SnowCanvas.Children.Add(seg);
-                        _trailSegments.Add((seg, 1.0));
-                        if (_trailSegments.Count > 90)
-                        {
-                            SnowCanvas.Children.Remove(_trailSegments[0].Seg);
-                            _trailSegments.RemoveAt(0);
-                        }
-                        _lastTrailPoint = cur;
-                    }
-                }
-                _pointerTarget = cur;
-            }
+                _pointerTarget = e.GetPosition(SnowCanvas);
         };
-        PreviewMouseLeftButtonUp += (_, _) =>
-        {
-            _isPointerDown = false;
-            _lastTrailPoint = null;
-        };
-        MouseLeave += (_, _) =>
-        {
-            _isPointerDown = false;
-            _lastTrailPoint = null;
-        };
+        PreviewMouseLeftButtonUp += (_, _) => _isPointerDown = false;
+        MouseLeave += (_, _) => _isPointerDown = false;
         CompositionTarget.Rendering += OnSnowFrame;
     }
 
@@ -239,6 +198,8 @@ public partial class MainWindow : Window
             if (_isPointerDown)
             {
                 // Track the held/dragged cursor instantaneously with a tight organic cluster
+                double prevX = x;
+                double prevY = y;
                 double angle = t * 2.4 + f.Phase;
                 double radius = 10 + (f.Phase % 26);
                 double targetX = _pointerTarget.X + Math.Cos(angle) * radius;
@@ -246,6 +207,25 @@ public partial class MainWindow : Window
                 double follow = 1.0 - Math.Exp(-16.0 * dt);
                 x += (targetX - x) * follow;
                 y += (targetY - y) * follow;
+
+                // Spawn a subtle icy trail segment behind each fast-moving snowflake
+                double moveSq = (x - prevX) * (x - prevX) + (y - prevY) * (y - prevY);
+                if (moveSq >= 6.0 && _trailSegments.Count < 240)
+                {
+                    var seg = new System.Windows.Shapes.Line
+                    {
+                        X1 = prevX,
+                        Y1 = prevY,
+                        X2 = x,
+                        Y2 = y,
+                        Stroke = new SolidColorBrush(Color.FromArgb(145, 165, 224, 255)),
+                        StrokeThickness = Math.Max(1.0, f.Flake.RenderSize.Width * 0.6),
+                        StrokeStartLineCap = PenLineCap.Round,
+                        StrokeEndLineCap = PenLineCap.Round
+                    };
+                    SnowCanvas.Children.Add(seg);
+                    _trailSegments.Add((seg, 0.85));
+                }
             }
             else
             {

@@ -1,5 +1,5 @@
 {
-  "version": "2.0.13",
+  "version": "2.0.14",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Thêm vệt sáng băng giá (trail) mờ dần theo đường kéo chuột cùng hiệu ứng tuyết bay theo."
+  "notes": "Xóa trail của chuột và chuyển thành trail băng giá phía sau từng hạt tuyết khi kéo."
 }
