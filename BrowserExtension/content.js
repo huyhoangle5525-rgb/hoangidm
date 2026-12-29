@@ -189,30 +189,31 @@
     pill.type = "button";
     pill.textContent = "⬇ HoangIDM";
     Object.assign(pill.style, {
-      padding: "7px 14px",
-      borderRadius: "10px",
-      border: "1px solid rgba(255, 255, 255, 0.45)",
-      background: "linear-gradient(135deg, #00C4C7, #008E94)",
-      color: "#FFFFFF",
-      fontSize: "12px",
-      fontWeight: "700",
+      padding: "6px 11px",
+      borderRadius: "6px",
+      border: "1px solid rgba(255, 255, 255, 0.14)",
+      background: "rgba(16, 16, 18, 0.90)",
+      color: "#F4F4F5",
+      fontSize: "11.5px",
+      fontWeight: "500",
       cursor: "pointer",
-      boxShadow: "0 6px 18px rgba(0, 142, 148, 0.42)",
-      transition: "transform 0.15s ease, opacity 0.15s ease",
+      boxShadow: "0 4px 14px rgba(0, 0, 0, 0.4)",
+      backdropFilter: "blur(12px)",
       lineHeight: "1.2"
     });
 
-    // Expandable Xanh SM crisp card
+    // Expandable Linear-style dark hairline card
     const card = document.createElement("div");
     Object.assign(card.style, {
       display: "none",
-      width: "286px",
-      padding: "12px",
-      borderRadius: "14px",
-      border: "1px solid #C8E6E6",
-      background: "#FFFFFF",
-      color: "#0B2E30",
-      boxShadow: "0 14px 36px rgba(11, 46, 48, 0.24)"
+      width: "282px",
+      padding: "11px",
+      borderRadius: "8px",
+      border: "1px solid #2A2A31",
+      background: "#121215",
+      color: "#F4F4F5",
+      boxShadow: "0 16px 36px rgba(0, 0, 0, 0.6)",
+      fontVariantNumeric: "tabular-nums"
     });
 
     const topRow = document.createElement("div");
@@ -245,17 +246,17 @@
     const titleEl = document.createElement("div");
     Object.assign(titleEl.style, {
       fontSize: "12px",
-      fontWeight: "700",
+      fontWeight: "500",
       whiteSpace: "nowrap",
       overflow: "hidden",
       textOverflow: "ellipsis",
-      color: "#0B2E30"
+      color: "#F4F4F5"
     });
 
     const infoEl = document.createElement("div");
     Object.assign(infoEl.style, {
       fontSize: "10.5px",
-      color: "#5E7E80",
+      color: "#808089",
       marginTop: "3px",
       lineHeight: "1.35"
     });
@@ -275,11 +276,11 @@
     const qualitySelect = document.createElement("select");
     Object.assign(qualitySelect.style, {
       flex: "1",
-      padding: "6px 10px",
-      borderRadius: "9px",
-      border: "1px solid #C8E6E6",
-      background: "#F2F8F8",
-      color: "#0B2E30",
+      padding: "6px 8px",
+      borderRadius: "6px",
+      border: "1px solid #2A2A31",
+      background: "#1A1A1F",
+      color: "#F4F4F5",
       fontSize: "11.5px",
       outline: "none",
       cursor: "pointer"
@@ -298,15 +299,15 @@
 
     const dlBtn = document.createElement("button");
     dlBtn.type = "button";
-    dlBtn.textContent = "⬇ Tải ngay";
+    dlBtn.textContent = "Tải ngay";
     Object.assign(dlBtn.style, {
-      padding: "7px 14px",
-      borderRadius: "9px",
-      border: "none",
-      background: "#00B0B3",
+      padding: "6px 12px",
+      borderRadius: "6px",
+      border: "1px solid #7A86EA",
+      background: "#5E6AD2",
       color: "#FFFFFF",
       fontSize: "11.5px",
-      fontWeight: "700",
+      fontWeight: "500",
       cursor: "pointer",
       whiteSpace: "nowrap"
     });
@@ -434,7 +435,7 @@
 
     pill.addEventListener("mouseenter", () => {
       clearTimeout(hideTimer);
-      pill.style.background = "linear-gradient(135deg, #00A6AA, #007A7E)";
+      pill.style.background = "#5E6AD2";
       pill.style.color = "#FFFFFF";
       setExpanded(true);
     });
@@ -447,8 +448,8 @@
 
     root.addEventListener("mouseenter", () => clearTimeout(hideTimer));
     root.addEventListener("mouseleave", () => {
-      pill.style.background = "linear-gradient(135deg, #00C4C7, #008E94)";
-      pill.style.color = "#FFFFFF";
+      pill.style.background = "rgba(16, 16, 18, 0.90)";
+      pill.style.color = "#F4F4F5";
       scheduleHide();
     });
 

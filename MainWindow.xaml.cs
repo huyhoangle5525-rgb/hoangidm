@@ -29,12 +29,8 @@ public partial class MainWindow : Window
     private string _lastClipboardUrl = string.Empty;
     private bool _bannerDismissed;
     private int _ticksSinceStart;
-    private bool _snowEnabled = true;
     private UpdateInfo? _availableUpdate;
-    private readonly List<double> _speedHistory = new(Enumerable.Repeat(0.0, 28));
-    private readonly Random _rng = new();
-    private readonly List<(UIElement Flake, double X, double Y, double SpeedY, double DriftX, double Phase)> _snowflakes = new();
-    private DateTime _lastFrameTime = DateTime.UtcNow;
+    private readonly List<double> _speedHistory = new(Enumerable.Repeat(0.0, 32));
 
     private static readonly string[] DirectFileExtensions =
     [
@@ -55,7 +51,7 @@ public partial class MainWindow : Window
             _allItems.Add(item);
 
         DownloadsList.ItemsSource = _visibleItems;
-        VersionText.Text = $"Download Manager • v{UpdateService.CurrentVersion}";
+        VersionText.Text = $"v{UpdateService.CurrentVersion}";
         StatusFolderText.Text = $"Thư mục lưu: {_settings.DefaultDownloadFolder}";
 
         ApplyFilters();
@@ -77,11 +73,9 @@ public partial class MainWindow : Window
 
         Loaded += (_, _) =>
         {
-            InitSnow();
             UpdateSpeedGraph(0);
             _ = CheckUpdatesSilentlyAsync();
         };
-        CompositionTarget.Rendering += OnSnowFrame;
     }
 
     private async Task CheckUpdatesSilentlyAsync()
@@ -116,75 +110,17 @@ public partial class MainWindow : Window
         UpdateBanner.Visibility = Visibility.Collapsed;
     }
 
-    private void InitSnow()
-    {
-        SnowCanvas.Children.Clear();
-        _snowflakes.Clear();
-        double w = Math.Max(ActualWidth, 900);
-        double h = Math.Max(ActualHeight, 600);
-
-        for (int i = 0; i < 64; i++)
-        {
-            double size = _rng.NextDouble() * 3.8 + 1.8;
-            var flake = new System.Windows.Shapes.Ellipse
-            {
-                Width = size,
-                Height = size,
-                Fill = new SolidColorBrush(Color.FromArgb(
-                    (byte)_rng.Next(80, 195),
-                    205, 238, 255))
-            };
-            double x = _rng.NextDouble() * w;
-            double y = _rng.NextDouble() * h;
-            double speedY = _rng.NextDouble() * 40 + 28;
-            double driftX = _rng.NextDouble() * 18 + 10;
-            double phase = _rng.NextDouble() * Math.PI * 2;
-            Canvas.SetLeft(flake, x);
-            Canvas.SetTop(flake, y);
-            SnowCanvas.Children.Add(flake);
-            _snowflakes.Add((flake, x, y, speedY, driftX, phase));
-        }
-    }
-
-    private void OnSnowFrame(object? sender, EventArgs e)
-    {
-        if (!_snowEnabled || _snowflakes.Count == 0) return;
-        var now = DateTime.UtcNow;
-        double dt = Math.Min(0.05, (now - _lastFrameTime).TotalSeconds);
-        _lastFrameTime = now;
-        double w = Math.Max(ActualWidth, 900);
-        double h = Math.Max(ActualHeight, 600);
-        double t = now.TimeOfDay.TotalSeconds;
-
-        for (int i = 0; i < _snowflakes.Count; i++)
-        {
-            var f = _snowflakes[i];
-            double y = f.Y + f.SpeedY * dt;
-            double x = f.X + Math.Sin(t * 0.9 + f.Phase) * f.DriftX * dt;
-            if (y > h + 8)
-            {
-                y = -8;
-                x = _rng.NextDouble() * w;
-            }
-            if (x < -8) x = w + 6;
-            if (x > w + 8) x = -6;
-            Canvas.SetLeft(f.Flake, x);
-            Canvas.SetTop(f.Flake, y);
-            _snowflakes[i] = (f.Flake, x, y, f.SpeedY, f.DriftX, f.Phase);
-        }
-    }
-
     private void UpdateSpeedGraph(double currentSpeed)
     {
         if (SpeedGraphCanvas == null || SpeedGraphLine == null || SpeedGraphArea == null) return;
 
         _speedHistory.Add(Math.Max(0, currentSpeed));
-        if (_speedHistory.Count > 28) _speedHistory.RemoveAt(0);
+        if (_speedHistory.Count > 32) _speedHistory.RemoveAt(0);
 
-        double w = SpeedGraphCanvas.ActualWidth > 10 ? SpeedGraphCanvas.ActualWidth : 184;
-        double h = SpeedGraphCanvas.ActualHeight > 10 ? SpeedGraphCanvas.ActualHeight : 34;
+        double w = SpeedGraphCanvas.ActualWidth > 10 ? SpeedGraphCanvas.ActualWidth : 480;
+        double h = SpeedGraphCanvas.ActualHeight > 10 ? SpeedGraphCanvas.ActualHeight : 38;
         double max = _speedHistory.Max();
-        if (max < 1024) max = 1024; // gentle floor so idle stays flat near bottom
+        if (max < 1024) max = 1024;
 
         var linePts = new PointCollection();
         var areaPts = new PointCollection { new Point(0, h) };
@@ -203,12 +139,6 @@ public partial class MainWindow : Window
         areaPts.Add(new Point(w, h));
         SpeedGraphLine.Points = linePts;
         SpeedGraphArea.Points = areaPts;
-    }
-
-    private void ToggleSnow_Click(object sender, RoutedEventArgs e)
-    {
-        _snowEnabled = !_snowEnabled;
-        SnowCanvas.Visibility = _snowEnabled ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private async Task GenerateThumbnailAsync(DownloadItem item)
@@ -349,7 +279,6 @@ public partial class MainWindow : Window
 
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
-        CompositionTarget.Rendering -= OnSnowFrame;
         _bridgeServer.Dispose();
         foreach (var cts in _activeCts.Values)
         {

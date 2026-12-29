@@ -12,7 +12,7 @@ public class UpdateInfo
 
 public static class UpdateService
 {
-    public const string CurrentVersion = "2.2.1";
+    public const string CurrentVersion = "3.0.0";
 
     private static readonly HttpClient Http = new()
     {

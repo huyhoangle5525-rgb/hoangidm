@@ -1,5 +1,5 @@
 {
-  "version": "2.2.1",
+  "version": "3.0.0",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Bo tròn 20px và hiệu ứng kính mờ Liquid Glass cho cửa sổ popup tiện ích trình duyệt."
+  "notes": "HoangIDM v3.0 — Thiết kế lại hoàn toàn theo phong cách SaaS thương mại (Linear / Stripe / Vercel): bảng màu trung tính tinh gọn, 1 màu nhấn duy nhất, chữ số tabular-nums, hairline border sắc nét."
 }

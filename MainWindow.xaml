@@ -3,141 +3,117 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="HoangIDM"
         Icon="pack://application:,,,/Assets/hoangidm.ico"
-        Width="1080" Height="680"
+        Width="1120" Height="700"
         MinWidth="860" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextPrimaryBrush}"
-        FontFamily="Segoe UI">
+        FontFamily="Segoe UI Variable Text, Segoe UI">
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="252"/>
+            <ColumnDefinition Width="228"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Left Sidebar (Reference Dashboard + Card Feel) -->
-        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}" Padding="18,22,18,18">
+        <!-- Minimal Linear-Style Left Sidebar (Hairline Border, Zero Clutter) -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,1,0"
+                Padding="16,18,16,16">
             <DockPanel LastChildFill="True">
-                <!-- Brand Header -->
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,22">
-                    <Image Source="pack://application:,,,/Assets/logo.png"
-                           Width="36" Height="36" Margin="0,0,12,0"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="HoangIDM" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                        <TextBlock x:Name="VersionText" Text="Download Manager • v2.0.2" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                <!-- Brand + Version Badge -->
+                <DockPanel DockPanel.Dock="Top" Margin="4,0,0,20">
+                    <Border DockPanel.Dock="Right" Background="{DynamicResource SurfaceElevatedBrush}"
+                            BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                            CornerRadius="5" Padding="6,2" VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionText" Text="v3.0.0"
+                                   FontFamily="Cascadia Mono, Consolas" FontSize="10"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Typography.NumeralAlignment="Tabular"/>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/Assets/logo.png"
+                               Width="22" Height="22" Margin="0,0,9,0"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="HoangIDM" FontSize="14.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
-                </StackPanel>
+                </DockPanel>
 
-                <!-- Xanh SM Turquoise Summary Card with Live Speed Sparkline -->
-                <Border DockPanel.Dock="Top" CornerRadius="16" Background="{StaticResource XanhCardGradient}"
-                        Padding="16,14,16,10" Margin="0,0,0,10" ClipToBounds="True">
-                    <StackPanel>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="Tốc độ hiện tại" FontSize="11" Foreground="#D9F9F9"/>
-                                <TextBlock x:Name="TotalSpeedText" Text="0 B/s" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,3,0,0"/>
-                            </StackPanel>
-                            <Border Grid.Column="1" Width="34" Height="34" CornerRadius="99" Background="#2BFFFFFF" VerticalAlignment="Center">
-                                <Path Data="M13 2 L4 14 L11 14 L10 22 L20 10 L13 10 Z"
-                                      Stroke="#FFFFFF" StrokeThickness="1.9" StrokeLineJoin="Round"
-                                      Stretch="Uniform" Width="15" Height="15"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                        </Grid>
-
-                        <!-- Live Up/Down Speed Graph -->
-                        <Canvas x:Name="SpeedGraphCanvas" Height="34" Margin="0,8,0,0" ClipToBounds="True">
-                            <Polygon x:Name="SpeedGraphArea">
-                                <Polygon.Fill>
-                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                        <GradientStop Color="#48FFFFFF" Offset="0"/>
-                                        <GradientStop Color="#05FFFFFF" Offset="1"/>
-                                    </LinearGradientBrush>
-                                </Polygon.Fill>
-                            </Polygon>
-                            <Polyline x:Name="SpeedGraphLine" Stroke="#FFFFFF" StrokeThickness="2"
-                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-                        </Canvas>
+                <!-- Primary New Download CTA -->
+                <Button DockPanel.Dock="Top" Style="{StaticResource PrimaryButton}"
+                        Click="AddLink_Click" Margin="0,0,0,20" Height="34">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Path Data="M12 5 V19 M5 12 H19" Stroke="#FFFFFF" StrokeThickness="2"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Width="11" Height="11" Stretch="Uniform" Margin="0,0,7,0"/>
+                        <TextBlock Text="Tải mới" VerticalAlignment="Center"/>
                     </StackPanel>
-                </Border>
+                </Button>
 
-                <!-- Dark Card: Extension Status -->
-                <Border DockPanel.Dock="Top" CornerRadius="16" Background="{DynamicResource SurfaceBrush}"
-                        Padding="14,11" Margin="0,0,0,18">
+                <!-- Bottom Extension Connection Footer -->
+                <Border DockPanel.Dock="Bottom" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                        CornerRadius="8" Padding="10,8" Margin="0,12,0,0">
                     <StackPanel>
                         <TextBlock x:Name="ExtStatusText" Text="○ Extension chưa kết nối"
-                                   FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Chrome • Edge • Tự bắt video" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                                   FontSize="11.5" FontWeight="Medium"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBlock Text="Chrome / Edge • Local Bridge"
+                                   FontSize="10" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Bottom Dual Pill Buttons (Echoing "Send Money" / "Pay Bill") -->
-                <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="8"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Button Style="{StaticResource PrimaryButton}" Padding="10,9" FontSize="12.5" Click="AddLink_Click">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Path Data="M12 5 V19 M5 12 H19" Stroke="#FFFFFF" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Thêm" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                    <Button Grid.Column="2" Style="{StaticResource PurpleButton}" Padding="10,9" FontSize="12.5" Click="OpenDefaultFolder_Click">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                            <Path Data="M3 7 C3 5.9 3.9 5 5 5 H9 L11 7 H19 C20.1 7 21 7.9 21 9 V17 C21 18.1 20.1 19 19 19 H5 C3.9 19 3 18.1 3 17 Z" Stroke="#FFFFFF" StrokeThickness="1.9" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Thư mục" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
-                </Grid>
-
-                <!-- Navigation Filter Pills -->
+                <!-- Navigation Lists (4/8px Grid) -->
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="TRẠNG THÁI" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="TRẠNG THÁI" FontSize="10" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,6"/>
 
                         <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="All">
                             <Grid>
                                 <TextBlock Text="Tất cả" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="CountAll" Text="0" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock x:Name="CountAll" Text="0" HorizontalAlignment="Right"
+                                           FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                           Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
                         <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Downloading">
                             <Grid>
                                 <TextBlock Text="Đang tải" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="CountDownloading" Text="0" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock x:Name="CountDownloading" Text="0" HorizontalAlignment="Right"
+                                           FontSize="11.5" Foreground="{DynamicResource AccentBrush}"
+                                           Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
                         <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Paused">
                             <Grid>
                                 <TextBlock Text="Tạm dừng" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="CountPaused" Text="0" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource PurpleBrush}"/>
+                                <TextBlock x:Name="CountPaused" Text="0" HorizontalAlignment="Right"
+                                           FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                           Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
                         <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Completed">
                             <Grid>
                                 <TextBlock Text="Hoàn tất" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="CountCompleted" Text="0" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}"/>
+                                <TextBlock x:Name="CountCompleted" Text="0" HorizontalAlignment="Right"
+                                           FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                           Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
                         <Button Style="{StaticResource NavButton}" Click="FilterStatus_Click" Tag="Failed">
                             <Grid>
                                 <TextBlock Text="Lỗi" VerticalAlignment="Center"/>
-                                <TextBlock x:Name="CountFailed" Text="0" HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource DangerBrush}"/>
+                                <TextBlock x:Name="CountFailed" Text="0" HorizontalAlignment="Right"
+                                           FontSize="11.5" Foreground="{DynamicResource DangerBrush}"
+                                           Typography.NumeralAlignment="Tabular"/>
                             </Grid>
                         </Button>
 
                         <Rectangle Height="1" Fill="{DynamicResource BorderSubtleBrush}" Margin="8,14"/>
 
-                        <TextBlock Text="PHÂN LOẠI" FontSize="10" FontWeight="Bold"
+                        <TextBlock Text="LOẠI FILE" FontSize="10" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextMutedBrush}" Margin="10,0,0,6"/>
                         <Button Content="Video" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Video"/>
                         <Button Content="Âm thanh" Style="{StaticResource NavButton}" Click="FilterCategory_Click" Tag="Audio"/>
@@ -149,325 +125,360 @@
             </DockPanel>
         </Border>
 
-        <!-- Main Workspace (Matte Obsidian #111317) -->
-        <Grid Grid.Column="1" Margin="26,22,26,18">
+        <!-- Main Workspace (Clean Vercel / Linear Canvas) -->
+        <Grid Grid.Column="1">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Header -->
-            <DockPanel Grid.Row="0" Margin="0,0,0,16">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="ResumeBtn" Style="{StaticResource IconButton}" Click="ResumeSelected_Click" ToolTip="Tiếp tục tải" Margin="0,0,6,0">
-                        <Path Data="M7 4 L19 12 L7 20 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform"/>
-                    </Button>
-                    <Button x:Name="PauseBtn" Style="{StaticResource IconButton}" Click="PauseSelected_Click" ToolTip="Tạm dừng" Margin="0,0,6,0">
-                        <Path Data="M8 5 V19 M16 5 V19" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="13" Height="13" Stretch="Uniform"/>
-                    </Button>
-                    <Button x:Name="DeleteBtn" Style="{StaticResource IconButton}" Click="DeleteSelected_Click" ToolTip="Xóa tác vụ" Margin="0,0,10,0">
-                        <Path Data="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform"/>
-                    </Button>
-                    <Button x:Name="SnowBtn" Style="{StaticResource IconButton}" Click="ToggleSnow_Click" ToolTip="Bật / tắt hiệu ứng tuyết" AutomationProperties.Name="Bật tắt hiệu ứng tuyết" Margin="0,0,8,0">
-                        <Path Data="M12 2 V22 M2 12 H22 M4.9 4.9 L19.1 19.1 M19.1 4.9 L4.9 19.1" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform"/>
-                    </Button>
-                    <Button x:Name="ThemeBtn" Style="{StaticResource IconButton}" Click="ToggleTheme_Click" ToolTip="Đổi giao diện Sáng / Tối" AutomationProperties.Name="Đổi giao diện Sáng Tối" Margin="0,0,8,0">
-                        <Path Data="M12 16 A4 4 0 1 0 12 8 A4 4 0 1 0 12 16 Z M12 2 V4 M12 20 V22 M4.93 4.93 L6.34 6.34 M17.66 17.66 L19.07 19.07 M2 12 H4 M20 12 H22 M6.34 17.66 L4.93 19.07 M19.07 4.93 L17.66 6.34" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15" Stretch="Uniform"/>
-                    </Button>
-                    <Button Style="{StaticResource IconButton}" Click="OpenSettings_Click" ToolTip="Cài đặt">
-                        <Path Data="M12 15 A3 3 0 1 0 12 9 A3 3 0 1 0 12 15 Z M19.4 15 A1.65 1.65 0 0 0 19.7 16.8 L19.8 16.9 A2 2 0 1 1 17 19.7 L16.9 19.6 A1.65 1.65 0 0 0 15 19.3 A1.65 1.65 0 0 0 14 20.8 V21 A2 2 0 1 1 10 21 V20.9 A1.65 1.65 0 0 0 9 19.4 A1.65 1.65 0 0 0 7.2 19.7 L7.1 19.8 A2 2 0 1 1 4.3 17 L4.4 16.9 A1.65 1.65 0 0 0 4.7 15 A1.65 1.65 0 0 0 3.2 14 H3 A2 2 0 1 1 3 10 H3.1 A1.65 1.65 0 0 0 4.6 9 A1.65 1.65 0 0 0 4.3 7.2 L4.2 7.1 A2 2 0 1 1 7 4.3 L7.1 4.4 A1.65 1.65 0 0 0 9 4.7 A1.65 1.65 0 0 0 10 3.2 V3 A2 2 0 1 1 14 3 V3.1 A1.65 1.65 0 0 0 15 4.6 A1.65 1.65 0 0 0 16.8 4.3 L16.9 4.2 A2 2 0 1 1 19.7 7 L19.6 7.1 A1.65 1.65 0 0 0 19.3 9 A1.65 1.65 0 0 0 20.8 10 H21 A2 2 0 1 1 21 14 H20.9 A1.65 1.65 0 0 0 19.4 15 Z"
-                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" Width="15" Height="15" Stretch="Uniform"/>
-                    </Button>
-                </StackPanel>
-
-                <StackPanel>
-                    <TextBlock Text="Tải xuống" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                    <TextBlock x:Name="StatusFolderText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
-                </StackPanel>
-            </DockPanel>
-
-            <StackPanel Grid.Row="1">
-            <!-- Extension Reminder Banner (Clean Xanh SM Teal) -->
-            <Border x:Name="ExtBanner" Background="#00898E" CornerRadius="14"
-                    Padding="16,10" Margin="0,0,0,12" Visibility="Collapsed">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="Chưa kết nối tiện ích Chrome/Edge — Cài để bắt video &amp; chọn chất lượng tự động."
-                               FontSize="12.5" FontWeight="Medium" Foreground="#FFFFFF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
-                        <Button Content="Cài ngay" Style="{StaticResource PrimaryButton}" Padding="14,6" FontSize="12" Click="InstallExtension_Click" Margin="0,0,6,0"/>
-                        <Button Content="Thư mục" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Click="OpenExtensionFolder_Click" Margin="0,0,6,0"/>
-                        <Button Content="✕" Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="11" Click="DismissExtBanner_Click"/>
+            <!-- Top Utility Header Bar -->
+            <Border Grid.Row="0" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="0,0,0,1"
+                    Padding="24,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ResumeBtn" Style="{StaticResource IconButton}" Click="ResumeSelected_Click"
+                                ToolTip="Tiếp tục tải" AutomationProperties.Name="Tiếp tục tải" Margin="0,0,4,0">
+                            <Path Data="M7 4 L19 12 L7 20 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" Width="12" Height="12" Stretch="Uniform"/>
+                        </Button>
+                        <Button x:Name="PauseBtn" Style="{StaticResource IconButton}" Click="PauseSelected_Click"
+                                ToolTip="Tạm dừng" AutomationProperties.Name="Tạm dừng" Margin="0,0,4,0">
+                            <Path Data="M8 5 V19 M16 5 V19" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform"/>
+                        </Button>
+                        <Button x:Name="DeleteBtn" Style="{StaticResource IconButton}" Click="DeleteSelected_Click"
+                                ToolTip="Xóa tác vụ" AutomationProperties.Name="Xóa tác vụ" Margin="0,0,8,0">
+                            <Path Data="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform"/>
+                        </Button>
+                        <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderBrushTheme}" Margin="2,0,8,0"/>
+                        <Button Style="{StaticResource IconButton}" Click="OpenDefaultFolder_Click"
+                                ToolTip="Mở thư mục lưu" AutomationProperties.Name="Mở thư mục lưu" Margin="0,0,4,0">
+                            <Path Data="M3 7 C3 5.9 3.9 5 5 5 H9 L11 7 H19 C20.1 7 21 7.9 21 9 V17 C21 18.1 20.1 19 19 19 H5 C3.9 19 3 18.1 3 17 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform"/>
+                        </Button>
+                        <Button x:Name="ThemeBtn" Style="{StaticResource IconButton}" Click="ToggleTheme_Click"
+                                ToolTip="Đổi giao diện Sáng / Tối" AutomationProperties.Name="Đổi giao diện Sáng Tối" Margin="0,0,4,0">
+                            <Path Data="M12 16 A4 4 0 1 0 12 8 A4 4 0 1 0 12 16 Z M12 2 V4 M12 20 V22 M4.93 4.93 L6.34 6.34 M17.66 17.66 L19.07 19.07 M2 12 H4 M20 12 H22 M6.34 17.66 L4.93 19.07 M19.07 4.93 L17.66 6.34" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="13" Height="13" Stretch="Uniform"/>
+                        </Button>
+                        <Button Style="{StaticResource IconButton}" Click="OpenSettings_Click"
+                                ToolTip="Cài đặt" AutomationProperties.Name="Cài đặt">
+                            <Path Data="M12 15 A3 3 0 1 0 12 9 A3 3 0 1 0 12 15 Z M19.4 15 A1.65 1.65 0 0 0 19.7 16.8 L19.8 16.9 A2 2 0 1 1 17 19.7 L16.9 19.6 A1.65 1.65 0 0 0 15 19.3 A1.65 1.65 0 0 0 14 20.8 V21 A2 2 0 1 1 10 21 V20.9 A1.65 1.65 0 0 0 9 19.4 A1.65 1.65 0 0 0 7.2 19.7 L7.1 19.8 A2 2 0 1 1 4.3 17 L4.4 16.9 A1.65 1.65 0 0 0 4.7 15 A1.65 1.65 0 0 0 3.2 14 H3 A2 2 0 1 1 3 10 H3.1 A1.65 1.65 0 0 0 4.6 9 A1.65 1.65 0 0 0 4.3 7.2 L4.2 7.1 A2 2 0 1 1 7 4.3 L7.1 4.4 A1.65 1.65 0 0 0 9 4.7 A1.65 1.65 0 0 0 10 3.2 V3 A2 2 0 1 1 14 3 V3.1 A1.65 1.65 0 0 0 15 4.6 A1.65 1.65 0 0 0 16.8 4.3 L16.9 4.2 A2 2 0 1 1 19.7 7 L19.6 7.1 A1.65 1.65 0 0 0 19.3 9 A1.65 1.65 0 0 0 20.8 10 H21 A2 2 0 1 1 21 14 H20.9 A1.65 1.65 0 0 0 19.4 15 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" Width="13" Height="13" Stretch="Uniform"/>
+                        </Button>
                     </StackPanel>
-                </Grid>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Tải xuống" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="StatusFolderText" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </DockPanel>
             </Border>
 
-            <!-- Update Available Banner -->
-            <Border x:Name="UpdateBanner" Background="#00A6AA" CornerRadius="14"
-                    Padding="16,10" Margin="0,0,0,12" Visibility="Collapsed">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <TextBlock x:Name="UpdateBannerText" Text="Có bản cập nhật mới!"
-                               FontSize="12.5" FontWeight="Medium" Foreground="#FFFFFF" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
-                        <Button Content="Tải bản mới" Style="{StaticResource PrimaryButton}" Padding="14,6" FontSize="12" Click="OpenUpdateUrl_Click" Margin="0,0,6,0"/>
-                        <Button Content="✕" Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="11" Click="DismissUpdateBanner_Click"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
+            <!-- Inline Banners (Extension + Update) -->
+            <StackPanel Grid.Row="1" Margin="24,12,24,0">
+                <Border x:Name="ExtBanner" Background="{DynamicResource AccentSoftBrush}"
+                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                        CornerRadius="8" Padding="14,9" Margin="0,0,0,8" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Chưa kết nối tiện ích Chrome/Edge — Cài để tự bắt video &amp; chọn chất lượng."
+                                   FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                            <Button Content="Cài tiện ích" Style="{StaticResource PrimaryButton}" Padding="10,4" FontSize="11.5" Click="InstallExtension_Click" Margin="0,0,6,0"/>
+                            <Button Content="Mở thư mục" Style="{StaticResource SecondaryButton}" Padding="10,4" FontSize="11.5" Click="OpenExtensionFolder_Click" Margin="0,0,6,0"/>
+                            <Button Content="✕" Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Click="DismissExtBanner_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="UpdateBanner" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                        CornerRadius="8" Padding="14,9" Margin="0,0,0,8" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="UpdateBannerText" Text="Có bản cập nhật mới"
+                                   FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0">
+                            <Button Content="Tải bản mới" Style="{StaticResource PrimaryButton}" Padding="10,4" FontSize="11.5" Click="OpenUpdateUrl_Click" Margin="0,0,6,0"/>
+                            <Button Content="✕" Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="11" Click="DismissUpdateBanner_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </StackPanel>
 
-            <!-- Pill Search Bar -->
-            <Grid Grid.Row="2" Margin="0,0,0,16">
-                <TextBox x:Name="SearchBox" Style="{StaticResource ModernTextBox}" Padding="38,10,16,10" TextChanged="SearchBox_TextChanged"/>
-                <Path Data="M11 19 A8 8 0 1 0 11 3 A8 8 0 1 0 11 19 Z M21 21 L16.65 16.65"
-                      Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                      Width="14" Height="14" Stretch="Uniform" IsHitTestVisible="False"
-                      HorizontalAlignment="Left" VerticalAlignment="Center" Margin="16,0,0,0"/>
-                <TextBlock x:Name="SearchPlaceholder" Text="Tìm kiếm tên file hoặc URL..."
-                           IsHitTestVisible="False" VerticalAlignment="Center" Margin="38,0,0,0"
-                           Foreground="{DynamicResource TextMutedBrush}" FontSize="13"/>
+            <!-- Compact Stripe/Linear Metric Strip + Search -->
+            <Grid Grid.Row="2" Margin="24,16,24,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Hairline Throughput Card with Live Monochrome Sparkline -->
+                <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                        CornerRadius="9" Padding="16,12" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="1"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Tốc độ hiện tại" FontSize="11" FontWeight="Medium"
+                                       Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="TotalSpeedText" Text="0 B/s" FontSize="20" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0"
+                                       Typography.NumeralAlignment="Tabular"/>
+                        </StackPanel>
+                        <Rectangle Grid.Column="1" Fill="{DynamicResource BorderSubtleBrush}" Margin="0,2"/>
+                        <Canvas x:Name="SpeedGraphCanvas" Grid.Column="2" Height="38" Margin="18,0,0,0" ClipToBounds="True">
+                            <Polygon x:Name="SpeedGraphArea">
+                                <Polygon.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#2B5E6AD2" Offset="0"/>
+                                        <GradientStop Color="#005E6AD2" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Polygon.Fill>
+                            </Polygon>
+                            <Polyline x:Name="SpeedGraphLine" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.6"
+                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Canvas>
+                    </Grid>
+                </Border>
+
+                <!-- Search + Clear Action -->
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid>
+                        <TextBox x:Name="SearchBox" Style="{StaticResource ModernTextBox}" Padding="34,7,12,7" TextChanged="SearchBox_TextChanged"/>
+                        <Path Data="M11 19 A8 8 0 1 0 11 3 A8 8 0 1 0 11 19 Z M21 21 L16.65 16.65"
+                              Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Width="13" Height="13" Stretch="Uniform" IsHitTestVisible="False"
+                              HorizontalAlignment="Left" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                        <TextBlock x:Name="SearchPlaceholder" Text="Tìm tên file hoặc đường dẫn..."
+                                   IsHitTestVisible="False" VerticalAlignment="Center" Margin="34,0,0,0"
+                                   Foreground="{DynamicResource TextMutedBrush}" FontSize="12.5"/>
+                    </Grid>
+                    <Button Grid.Column="1" Content="Dọn hoàn tất" Style="{StaticResource SecondaryButton}"
+                            Margin="8,0,0,0" Click="ClearCompleted_Click"/>
+                </Grid>
             </Grid>
 
-            <!-- Clean Minimalist List (Exact Middle Screen Style) -->
-            <Grid Grid.Row="3">
-                <ListBox x:Name="DownloadsList" Background="Transparent" BorderThickness="0"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         SelectionChanged="DownloadsList_SelectionChanged"
-                         MouseDoubleClick="DownloadsList_MouseDoubleClick">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-                            <Setter Property="Padding" Value="0"/>
-                            <Setter Property="Margin" Value="0,0,0,10"/>
-                            <Setter Property="Background" Value="Transparent"/>
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border x:Name="Card" Background="{DynamicResource SurfaceBrush}"
-                                                BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
-                                                CornerRadius="12" Padding="14,12">
-                                            <ContentPresenter/>
-                                        </Border>
-                                        <ControlTemplate.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
-                                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                            </Trigger>
-                                            <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                                <Setter TargetName="Card" Property="BorderThickness" Value="1.5"/>
-                                            </Trigger>
-                                        </ControlTemplate.Triggers>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
+            <!-- Crisp Hairline Downloads Table -->
+            <Border Grid.Row="3" Margin="24,0,24,16"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                    CornerRadius="9" ClipToBounds="True">
+                <Grid>
+                    <ListBox x:Name="DownloadsList" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="DownloadsList_SelectionChanged"
+                             MouseDoubleClick="DownloadsList_MouseDoubleClick">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0"/>
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Row" Background="{TemplateBinding Background}"
+                                                    BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,0,0,1"
+                                                    Padding="14,11">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceElevatedBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
 
-                    <ListBox.ContextMenu>
-                        <ContextMenu>
-                            <MenuItem Header="Mở file" Click="OpenFile_Click"/>
-                            <MenuItem Header="Mở thư mục chứa file" Click="OpenContainingFolder_Click"/>
-                            <Separator/>
-                            <MenuItem Header="Tiếp tục tải" Click="ResumeSelected_Click"/>
-                            <MenuItem Header="Tạm dừng" Click="PauseSelected_Click"/>
-                            <MenuItem Header="Sao chép URL" Click="CopyUrl_Click"/>
-                            <Separator/>
-                            <MenuItem Header="Xóa khỏi danh sách" Click="DeleteSelected_Click"/>
-                        </ContextMenu>
-                    </ListBox.ContextMenu>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="68"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="108"/>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
 
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="78"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="118"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="38"/>
-                                </Grid.ColumnDefinitions>
+                                    <!-- 16:9 Thumbnail -->
+                                    <Border Width="58" Height="34" CornerRadius="5"
+                                            Background="{DynamicResource SurfaceElevatedBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                                            ClipToBounds="True" VerticalAlignment="Center">
+                                        <Grid>
+                                            <Path Data="M7 4 L19 12 L7 20 Z" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.6" StrokeLineJoin="Round" Width="11" Height="11" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <Image Source="{Binding ThumbnailPath}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasThumbnail}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </Border>
 
-                                <!-- Rounded Video Thumbnail / Icon -->
-                                <Border Width="66" Height="42" CornerRadius="10"
-                                        Background="{DynamicResource SurfaceElevatedBrush}"
-                                        ClipToBounds="True" VerticalAlignment="Center">
-                                    <Grid>
-                                        <TextBlock Text="{Binding CategoryIcon}" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Image Source="{Binding ThumbnailPath}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality">
-                                            <Image.Style>
-                                                <Style TargetType="Image">
+                                    <!-- Name + Subtext + Ultra-Thin Progress Bar -->
+                                    <StackPanel Grid.Column="1" Margin="8,0,14,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding FileName}" FontSize="13" FontWeight="Medium"
+                                                   TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11"
+                                                   Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,5"/>
+                                        <ProgressBar Style="{StaticResource ModernProgressBar}"
+                                                     Minimum="0" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}"/>
+                                    </StackPanel>
+
+                                    <!-- Tabular Size & Speed -->
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding SizeDisplay}" FontSize="12" FontWeight="Medium"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Right"
+                                                   Typography.NumeralAlignment="Tabular"/>
+                                        <TextBlock Text="{Binding SpeedDisplay}" FontSize="11"
+                                                   Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" Margin="0,1,0,0"
+                                                   Typography.NumeralAlignment="Tabular"/>
+                                    </StackPanel>
+
+                                    <!-- Subtle Hairline Status Pill -->
+                                    <Border Grid.Column="3" Background="{Binding StatusBadgeBg}" CornerRadius="5"
+                                            Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding StatusLabel}" FontSize="11" FontWeight="Medium"
+                                                   Foreground="{Binding StatusBadgeFg}"/>
+                                    </Border>
+
+                                    <!-- Inline Vector Actions (No Right-Click Needed) -->
+                                    <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" Margin="0,0,2,0"
+                                                ToolTip="Phát / Tiếp tục" AutomationProperties.Name="Phát hoặc tiếp tục"
+                                                Tag="{Binding}" Click="RowResume_Click">
+                                            <Path Data="M7 4 L19 12 L7 20 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" Width="11" Height="11" Stretch="Uniform"/>
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" Margin="0,0,2,0"
+                                                ToolTip="Tạm dừng" AutomationProperties.Name="Tạm dừng"
+                                                Tag="{Binding}" IsEnabled="{Binding CanPause}" Click="RowPause_Click">
+                                            <Path Data="M8 5 V19 M16 5 V19" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="11" Height="11" Stretch="Uniform"/>
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" Margin="0,0,2,0"
+                                                ToolTip="Mở thư mục" AutomationProperties.Name="Mở thư mục"
+                                                Tag="{Binding}" Click="RowOpenFolder_Click">
+                                            <Path Data="M3 7 C3 5.9 3.9 5 5 5 H9 L11 7 H19 C20.1 7 21 7.9 21 9 V17 C21 18.1 20.1 19 19 19 H5 C3.9 19 3 18.1 3 17 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Width="12" Height="12" Stretch="Uniform"/>
+                                        </Button>
+                                        <Button Style="{StaticResource IconButton}" Width="28" Height="28" Margin="0,0,2,0"
+                                                ToolTip="Sao chép link" AutomationProperties.Name="Sao chép link"
+                                                Tag="{Binding}" Click="RowCopyUrl_Click">
+                                            <Path Data="M10 13 A5 5 0 0 0 17.5 13.5 L20.5 10.5 A5 5 0 0 0 13.5 3.5 L11.5 5.5 M14 11 A5 5 0 0 0 6.5 10.5 L3.5 13.5 A5 5 0 0 0 10.5 20.5 L12.5 18.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform"/>
+                                        </Button>
+
+                                        <Button ToolTip="Xóa" AutomationProperties.Name="Xóa" Tag="{Binding}" Click="RowDelete_Click">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                                                    <Setter Property="Width" Value="28"/>
+                                                    <Setter Property="Height" Value="28"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsConfirmingDelete}" Value="True">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                            <Path Data="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7" Stroke="#EF4444" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="12" Height="12" Stretch="Uniform"/>
+                                        </Button>
+
+                                        <!-- Inline Delete Confirmation -->
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
                                                     <Setter Property="Visibility" Value="Collapsed"/>
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding HasThumbnail}" Value="True">
+                                                        <DataTrigger Binding="{Binding IsConfirmingDelete}" Value="True">
                                                             <Setter Property="Visibility" Value="Visible"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </Image.Style>
-                                        </Image>
-                                    </Grid>
-                                </Border>
-
-                                <!-- Name + Subtitle + Slim Cyan Progress -->
-                                <StackPanel Grid.Column="1" Margin="8,0,12,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding FileName}" FontSize="13.5" FontWeight="SemiBold"
-                                               TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                    <TextBlock Text="{Binding StatusText}" FontSize="11.5"
-                                               Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,6"/>
-                                    <ProgressBar Style="{StaticResource ModernProgressBar}"
-                                                 Minimum="0" Maximum="100" Value="{Binding ProgressPercent, Mode=OneWay}"/>
-                                </StackPanel>
-
-                                <!-- Cyan Size / Live Speed -->
-                                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0">
-                                    <TextBlock Text="{Binding SizeDisplay}" FontSize="12.5" FontWeight="Bold"
-                                               Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right"/>
-                                    <TextBlock Text="{Binding SpeedDisplay}" FontSize="11"
-                                               Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right" Margin="0,2,0,0"/>
-                                </StackPanel>
-
-                                <!-- Inline Action Icons (No Right-Click Needed) -->
-                                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
-                                    <Button Style="{StaticResource IconButton}" Width="30" Height="30" Margin="0,0,3,0"
-                                            ToolTip="Phát / Tiếp tục tải" Tag="{Binding}" Click="RowResume_Click">
-                                        <Path Data="M7 4 L19 12 L7 20 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeLineJoin="Round" Width="11" Height="11" Stretch="Uniform"/>
-                                    </Button>
-                                    <Button Style="{StaticResource IconButton}" Width="30" Height="30" Margin="0,0,3,0"
-                                            ToolTip="Tạm dừng" Tag="{Binding}" IsEnabled="{Binding CanPause}" Click="RowPause_Click">
-                                        <Path Data="M8 5 V19 M16 5 V19" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="11" Height="11" Stretch="Uniform"/>
-                                    </Button>
-                                    <Button Style="{StaticResource IconButton}" Width="30" Height="30" Margin="0,0,3,0"
-                                            ToolTip="Mở thư mục chứa file" Tag="{Binding}" Click="RowOpenFolder_Click">
-                                        <Path Data="M3 7 C3 5.9 3.9 5 5 5 H9 L11 7 H19 C20.1 7 21 7.9 21 9 V17 C21 18.1 20.1 19 19 19 H5 C3.9 19 3 18.1 3 17 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeLineJoin="Round" Width="12" Height="12" Stretch="Uniform"/>
-                                    </Button>
-                                    <Button Style="{StaticResource IconButton}" Width="30" Height="30" Margin="0,0,3,0"
-                                            ToolTip="Sao chép link" Tag="{Binding}" Click="RowCopyUrl_Click">
-                                        <Path Data="M10 13 A5 5 0 0 0 17.5 13.5 L20.5 10.5 A5 5 0 0 0 13.5 3.5 L11.5 5.5 M14 11 A5 5 0 0 0 6.5 10.5 L3.5 13.5 A5 5 0 0 0 10.5 20.5 L12.5 18.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="12" Height="12" Stretch="Uniform"/>
-                                    </Button>
-                                    <Button ToolTip="Xóa khỏi danh sách" Tag="{Binding}" Click="RowDelete_Click">
-                                        <Button.Style>
-                                            <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
-                                                <Setter Property="Width" Value="30"/>
-                                                <Setter Property="Height" Value="30"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsConfirmingDelete}" Value="True">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Button.Style>
-                                        <Path Data="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7" Stroke="#FF5A5F" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="12" Height="12" Stretch="Uniform"/>
-                                    </Button>
-
-                                    <!-- Inline Delete Confirmation (Right Where You Clicked) -->
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <StackPanel.Style>
-                                            <Style TargetType="StackPanel">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsConfirmingDelete}" Value="True">
-                                                        <Setter Property="Visibility" Value="Visible"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </StackPanel.Style>
-                                        <Button Content="Xóa" Background="#FF5A5F" Foreground="#FFFFFF" FontSize="11" FontWeight="SemiBold"
-                                                Padding="9,5" Margin="0,0,3,0" BorderThickness="0" Cursor="Hand"
-                                                Tag="{Binding}" Click="RowConfirmDelete_Click">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-                                        <Button Content="✕" Style="{StaticResource IconButton}" Width="26" Height="26" FontSize="10.5"
-                                                ToolTip="Hủy" Tag="{Binding}" Click="RowCancelDelete_Click"/>
+                                            </StackPanel.Style>
+                                            <Button Content="Xóa" Background="#DC2626" Foreground="#FFFFFF" FontSize="11" FontWeight="Medium"
+                                                    Padding="8,4" Margin="0,0,2,0" BorderThickness="0" Cursor="Hand"
+                                                    Tag="{Binding}" Click="RowConfirmDelete_Click">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                            <Button Content="✕" Style="{StaticResource IconButton}" Width="24" Height="24" FontSize="10"
+                                                    ToolTip="Hủy" Tag="{Binding}" Click="RowCancelDelete_Click"/>
+                                        </StackPanel>
                                     </StackPanel>
-                                </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
-                                <!-- Circular Checkmark Status Badge -->
-                                <Border Grid.Column="4" Width="28" Height="28" CornerRadius="99"
-                                        Background="{Binding StatusBadgeBg}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding StatusGlyph}" FontSize="13" FontWeight="Bold"
-                                               Foreground="{Binding StatusBadgeFg}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                            </Grid>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-
-                <!-- Empty State -->
-                <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
-                    <Image Source="pack://application:,,,/Assets/logo.png" Width="56" Height="56" Opacity="0.35" Margin="0,0,0,10"/>
-                    <TextBlock Text="Chưa có tác vụ tải nào" FontSize="16" FontWeight="SemiBold"
-                               HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                    <TextBlock Text="Bấm &quot;Thêm link tải&quot; hoặc nút tải cạnh video trên trình duyệt"
-                               FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}"/>
-                </StackPanel>
-            </Grid>
+                    <!-- Understated Empty State -->
+                    <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                        <Border Width="44" Height="44" CornerRadius="10" Background="{DynamicResource SurfaceElevatedBrush}"
+                                BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1" HorizontalAlignment="Center" Margin="0,0,0,12">
+                            <Path Data="M12 4 V16 M7 11 L12 16 L17 11 M5 20 H19"
+                                  Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                  Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Chưa có tác vụ tải nào" FontSize="14" FontWeight="Medium"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Text="Bấm &quot;Tải mới&quot; hoặc chọn nút tải cạnh video trên trình duyệt."
+                                   FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" Foreground="{DynamicResource TextMutedBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
             <!-- Segment Details Strip -->
-            <Border x:Name="SegmentPanel" Grid.Row="4" Background="{DynamicResource SurfaceBrush}"
-                    CornerRadius="14" Padding="14,10" Margin="0,10,0,0" Visibility="Collapsed">
+            <Border x:Name="SegmentPanel" Grid.Row="4" Margin="24,0,24,16"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                    CornerRadius="8" Padding="14,10" Visibility="Collapsed">
                 <StackPanel>
-                    <TextBlock x:Name="SegmentTitle" Text="Tiến độ các luồng tải" FontSize="11.5" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                    <TextBlock x:Name="SegmentTitle" Text="Tiến độ các luồng tải" FontSize="11" FontWeight="Medium"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6"/>
                     <ItemsControl x:Name="SegmentBars">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <ProgressBar Style="{StaticResource ModernProgressBar}" Height="6" Margin="2,0"
+                                <ProgressBar Style="{StaticResource ModernProgressBar}" Height="4" Margin="2,0"
                                              Minimum="0" Maximum="100" Value="{Binding Progress, Mode=OneWay}"/>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
             </Border>
-
-            <!-- Bottom Twin Action Pills ("Draft" / "Proceed" Style) -->
-            <Grid Grid.Row="5" Margin="0,14,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Button Content="Dọn mục đã xong" Style="{StaticResource SecondaryButton}" Height="42" Click="ClearCompleted_Click"/>
-                <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Height="42" Click="AddLink_Click">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Path Data="M12 5 V19 M5 12 H19" Stroke="#FFFFFF" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="13" Height="13" Stretch="Uniform" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Thêm link tải" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-            </Grid>
         </Grid>
-
-        <!-- Subtle Xanh SM Turquoise Top Accent -->
-        <Border Grid.ColumnSpan="2" IsHitTestVisible="False" VerticalAlignment="Top" Height="3">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#0000B0B3" Offset="0"/>
-                    <GradientStop Color="#CC00C4C7" Offset="0.35"/>
-                    <GradientStop Color="#FF00A6AA" Offset="0.65"/>
-                    <GradientStop Color="#00008E94" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-        </Border>
-        <Canvas x:Name="SnowCanvas" Grid.ColumnSpan="2" IsHitTestVisible="False" ClipToBounds="True" Opacity="0.85"/>
     </Grid>
 </Window>

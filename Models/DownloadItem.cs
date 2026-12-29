@@ -235,15 +235,22 @@ public class DownloadItem : INotifyPropertyChanged
     [JsonIgnore]
     public string StatusBadgeBg => Status switch
     {
-        DownloadStatus.Downloading => "#00B0B3",
-        DownloadStatus.Completed => "#10B981",
-        DownloadStatus.Paused => "#F59E0B",
-        DownloadStatus.Failed => "#EF4444",
-        _ => "#9CC4C6"
+        DownloadStatus.Downloading => "#1C2040",
+        DownloadStatus.Completed => "#10281B",
+        DownloadStatus.Paused => "#2D2210",
+        DownloadStatus.Failed => "#311517",
+        _ => "#202026"
     };
 
     [JsonIgnore]
-    public string StatusBadgeFg => "#FFFFFF";
+    public string StatusBadgeFg => Status switch
+    {
+        DownloadStatus.Downloading => "#8B96F0",
+        DownloadStatus.Completed => "#4ADE80",
+        DownloadStatus.Paused => "#FBBF24",
+        DownloadStatus.Failed => "#F87171",
+        _ => "#A1A1AA"
+    };
 
     [JsonIgnore]
     public string StatusGlyph => Status switch

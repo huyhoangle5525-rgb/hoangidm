@@ -52,7 +52,7 @@ public class AppSettings
             "DaTai");
 
     public int DefaultSegments { get; set; } = 8;
-    public bool IsDarkTheme { get; set; } = false;
+    public bool IsDarkTheme { get; set; } = true;
     public bool MonitorClipboard { get; set; } = true;
     public bool RemindInstallExtension { get; set; } = true;
     public string UpdateCheckUrl { get; set; } =
