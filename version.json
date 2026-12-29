@@ -1,5 +1,5 @@
 {
-  "version": "2.0.5",
+  "version": "2.0.6",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Tự động ghép đầy đủ hình + tiếng (qua yt-dlp) cho Facebook, Instagram, TikTok, YouTube và X."
+  "notes": "Thêm biểu đồ đường tốc độ tải trực tiếp (lên/xuống theo thời gian thực) trong thẻ Tốc độ hiện tại."
 }

@@ -30,25 +30,41 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Violet Summary Card (Echoing Reference Card) -->
+                <!-- Violet Summary Card with Live Speed Sparkline -->
                 <Border DockPanel.Dock="Top" CornerRadius="18" Background="{DynamicResource PurpleBrush}"
-                        Padding="16,14" Margin="0,0,0,10">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="Tốc độ hiện tại" FontSize="11" Foreground="#E0D9FF"/>
-                            <TextBlock x:Name="TotalSpeedText" Text="0 B/s" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,3,0,0"/>
-                        </StackPanel>
-                        <Border Grid.Column="1" Width="34" Height="34" CornerRadius="99" Background="#2BFFFFFF" VerticalAlignment="Center">
-                            <Path Data="M13 2 L4 14 L11 14 L10 22 L20 10 L13 10 Z"
-                                  Stroke="#FFFFFF" StrokeThickness="1.9" StrokeLineJoin="Round"
-                                  Stretch="Uniform" Width="15" Height="15"
-                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </Grid>
+                        Padding="16,14,16,10" Margin="0,0,0,10" ClipToBounds="True">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Tốc độ hiện tại" FontSize="11" Foreground="#E0D9FF"/>
+                                <TextBlock x:Name="TotalSpeedText" Text="0 B/s" FontSize="20" FontWeight="Bold" Foreground="#FFFFFF" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="34" Height="34" CornerRadius="99" Background="#2BFFFFFF" VerticalAlignment="Center">
+                                <Path Data="M13 2 L4 14 L11 14 L10 22 L20 10 L13 10 Z"
+                                      Stroke="#FFFFFF" StrokeThickness="1.9" StrokeLineJoin="Round"
+                                      Stretch="Uniform" Width="15" Height="15"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Live Up/Down Speed Graph -->
+                        <Canvas x:Name="SpeedGraphCanvas" Height="34" Margin="0,8,0,0" ClipToBounds="True">
+                            <Polygon x:Name="SpeedGraphArea">
+                                <Polygon.Fill>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#48FFFFFF" Offset="0"/>
+                                        <GradientStop Color="#05FFFFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Polygon.Fill>
+                            </Polygon>
+                            <Polyline x:Name="SpeedGraphLine" Stroke="#FFFFFF" StrokeThickness="2"
+                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Canvas>
+                    </StackPanel>
                 </Border>
 
                 <!-- Dark Card: Extension Status -->

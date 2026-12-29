@@ -31,6 +31,7 @@ public partial class MainWindow : Window
     private int _ticksSinceStart;
     private bool _snowEnabled = true;
     private UpdateInfo? _availableUpdate;
+    private readonly List<double> _speedHistory = new(Enumerable.Repeat(0.0, 28));
     private readonly Random _rng = new();
     private readonly List<(UIElement Flake, double X, double Y, double SpeedY, double DriftX, double Phase)> _snowflakes = new();
     private DateTime _lastFrameTime = DateTime.UtcNow;
@@ -78,6 +79,7 @@ public partial class MainWindow : Window
         Loaded += (_, _) =>
         {
             InitSnow();
+            UpdateSpeedGraph(0);
             _ = CheckUpdatesSilentlyAsync();
         };
         CompositionTarget.Rendering += OnSnowFrame;
@@ -173,6 +175,37 @@ public partial class MainWindow : Window
         }
     }
 
+    private void UpdateSpeedGraph(double currentSpeed)
+    {
+        if (SpeedGraphCanvas == null || SpeedGraphLine == null || SpeedGraphArea == null) return;
+
+        _speedHistory.Add(Math.Max(0, currentSpeed));
+        if (_speedHistory.Count > 28) _speedHistory.RemoveAt(0);
+
+        double w = SpeedGraphCanvas.ActualWidth > 10 ? SpeedGraphCanvas.ActualWidth : 184;
+        double h = SpeedGraphCanvas.ActualHeight > 10 ? SpeedGraphCanvas.ActualHeight : 34;
+        double max = _speedHistory.Max();
+        if (max < 1024) max = 1024; // gentle floor so idle stays flat near bottom
+
+        var linePts = new PointCollection();
+        var areaPts = new PointCollection { new Point(0, h) };
+        double stepX = w / Math.Max(1, _speedHistory.Count - 1);
+
+        for (int i = 0; i < _speedHistory.Count; i++)
+        {
+            double x = i * stepX;
+            double ratio = _speedHistory[i] / max;
+            double y = h - 3 - (ratio * (h - 6));
+            var pt = new Point(x, y);
+            linePts.Add(pt);
+            areaPts.Add(pt);
+        }
+
+        areaPts.Add(new Point(w, h));
+        SpeedGraphLine.Points = linePts;
+        SpeedGraphArea.Points = areaPts;
+    }
+
     private void ToggleSnow_Click(object sender, RoutedEventArgs e)
     {
         _snowEnabled = !_snowEnabled;
@@ -215,6 +248,7 @@ public partial class MainWindow : Window
             .Sum(i => i.SpeedBytesPerSec);
 
         TotalSpeedText.Text = $"{DownloadItem.FormatBytes((long)totalSpeed)}/s";
+        UpdateSpeedGraph(totalSpeed);
         UpdateSegmentStrip();
 
         bool extOk = _bridgeServer.IsExtensionConnected;
