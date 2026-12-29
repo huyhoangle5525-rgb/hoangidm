@@ -26,7 +26,7 @@
                            RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="HoangIDM" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Download Manager" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                        <TextBlock x:Name="VersionText" Text="Download Manager • v2.0.2" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                     </StackPanel>
                 </StackPanel>
 

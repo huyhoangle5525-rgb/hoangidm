@@ -1,5 +1,5 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Xuất video MP4 tương thích mọi máy và Việt hóa thông báo lỗi yt-dlp."
+  "notes": "Hiển thị số phiên bản hiện tại ở góc trên bên trái trong app."
 }

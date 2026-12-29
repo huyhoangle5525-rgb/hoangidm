@@ -55,6 +55,7 @@ public partial class MainWindow : Window
             _allItems.Add(item);
 
         DownloadsList.ItemsSource = _visibleItems;
+        VersionText.Text = $"Download Manager • v{UpdateService.CurrentVersion}";
         StatusFolderText.Text = $"Thư mục lưu: {_settings.DefaultDownloadFolder}";
 
         ApplyFilters();
