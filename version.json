@@ -1,5 +1,5 @@
 {
-  "version": "2.0.6",
+  "version": "2.0.7",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Thêm biểu đồ đường tốc độ tải trực tiếp (lên/xuống theo thời gian thực) trong thẻ Tốc độ hiện tại."
+  "notes": "Hiện sẵn dãy icon thao tác nhanh (Tiếp tục, Tạm dừng, Mở thư mục, Copy link, Xóa) ngay trên từng dòng video."
 }

@@ -527,6 +527,42 @@ public partial class MainWindow : Window
         if (DownloadsList.SelectedItem is DownloadItem item) Clipboard.SetText(item.Url);
     }
 
+    private void RowResume_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: DownloadItem item } && item.CanResume) StartDownload(item);
+    }
+
+    private void RowPause_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: DownloadItem item } && _activeCts.TryGetValue(item.Id, out var cts))
+            cts.Cancel();
+    }
+
+    private void RowOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: DownloadItem item }) return;
+        try
+        {
+            if (!string.IsNullOrEmpty(item.FullPath) && File.Exists(item.FullPath))
+                Process.Start("explorer.exe", $"/select,\"{item.FullPath}\"");
+            else if (Directory.Exists(item.SaveFolder))
+                Process.Start(new ProcessStartInfo { FileName = item.SaveFolder, UseShellExecute = true });
+        }
+        catch { }
+    }
+
+    private void RowCopyUrl_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: DownloadItem item }) Clipboard.SetText(item.Url);
+    }
+
+    private void RowDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: DownloadItem item }) return;
+        DownloadsList.SelectedItem = item;
+        DeleteSelected_Click(sender, e);
+    }
+
     private void DownloadsList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (DownloadsList.SelectedItem is DownloadItem item && item.Status == DownloadStatus.Completed)
