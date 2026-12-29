@@ -124,7 +124,7 @@ public partial class MainWindow : Window
         double w = Math.Max(ActualWidth, 900);
         double h = Math.Max(ActualHeight, 600);
 
-        for (int i = 0; i < 34; i++)
+        for (int i = 0; i < 64; i++)
         {
             double size = _rng.NextDouble() * 3.8 + 1.8;
             var flake = new System.Windows.Shapes.Ellipse
@@ -132,13 +132,13 @@ public partial class MainWindow : Window
                 Width = size,
                 Height = size,
                 Fill = new SolidColorBrush(Color.FromArgb(
-                    (byte)_rng.Next(70, 175),
+                    (byte)_rng.Next(80, 195),
                     205, 238, 255))
             };
             double x = _rng.NextDouble() * w;
             double y = _rng.NextDouble() * h;
-            double speedY = _rng.NextDouble() * 28 + 16;
-            double driftX = _rng.NextDouble() * 14 + 6;
+            double speedY = _rng.NextDouble() * 40 + 28;
+            double driftX = _rng.NextDouble() * 18 + 10;
             double phase = _rng.NextDouble() * Math.PI * 2;
             Canvas.SetLeft(flake, x);
             Canvas.SetTop(flake, y);
