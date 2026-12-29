@@ -172,10 +172,12 @@
                     <Button x:Name="DeleteBtn" Style="{StaticResource IconButton}" Click="DeleteSelected_Click" ToolTip="Xóa tác vụ" Margin="0,0,10,0">
                         <Path Data="M4 7 H20 M9 7 V4 H15 V7 M6 7 L7 20 H17 L18 7" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="14" Stretch="Uniform"/>
                     </Button>
-                    <Button x:Name="SnowBtn" Style="{StaticResource IconButton}" Click="ToggleSnow_Click" ToolTip="Bật / tắt hiệu ứng băng giá" Margin="0,0,6,0">
-                        <Path Data="M12 2 V22 M2 12 H22 M4.9 4.9 L19.1 19.1 M19.1 4.9 L4.9 19.1" Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform"/>
+                    <Button x:Name="SnowBtn" Style="{StaticResource IconButton}" Click="ToggleSnow_Click" ToolTip="Bật / tắt hiệu ứng tuyết" AutomationProperties.Name="Bật tắt hiệu ứng tuyết" Margin="0,0,8,0">
+                        <Path Data="M12 2 V22 M2 12 H22 M4.9 4.9 L19.1 19.1 M19.1 4.9 L4.9 19.1" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform"/>
                     </Button>
-                    <Button x:Name="ThemeBtn" Content="☀" FontSize="13" Style="{StaticResource IconButton}" Click="ToggleTheme_Click" ToolTip="Đổi giao diện Sáng / Tối" Margin="0,0,6,0"/>
+                    <Button x:Name="ThemeBtn" Style="{StaticResource IconButton}" Click="ToggleTheme_Click" ToolTip="Đổi giao diện Sáng / Tối" AutomationProperties.Name="Đổi giao diện Sáng Tối" Margin="0,0,8,0">
+                        <Path Data="M12 16 A4 4 0 1 0 12 8 A4 4 0 1 0 12 16 Z M12 2 V4 M12 20 V22 M4.93 4.93 L6.34 6.34 M17.66 17.66 L19.07 19.07 M2 12 H4 M20 12 H22 M6.34 17.66 L4.93 19.07 M19.07 4.93 L17.66 6.34" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15" Stretch="Uniform"/>
+                    </Button>
                     <Button Style="{StaticResource IconButton}" Click="OpenSettings_Click" ToolTip="Cài đặt">
                         <Path Data="M12 15 A3 3 0 1 0 12 9 A3 3 0 1 0 12 15 Z M19.4 15 A1.65 1.65 0 0 0 19.7 16.8 L19.8 16.9 A2 2 0 1 1 17 19.7 L16.9 19.6 A1.65 1.65 0 0 0 15 19.3 A1.65 1.65 0 0 0 14 20.8 V21 A2 2 0 1 1 10 21 V20.9 A1.65 1.65 0 0 0 9 19.4 A1.65 1.65 0 0 0 7.2 19.7 L7.1 19.8 A2 2 0 1 1 4.3 17 L4.4 16.9 A1.65 1.65 0 0 0 4.7 15 A1.65 1.65 0 0 0 3.2 14 H3 A2 2 0 1 1 3 10 H3.1 A1.65 1.65 0 0 0 4.6 9 A1.65 1.65 0 0 0 4.3 7.2 L4.2 7.1 A2 2 0 1 1 7 4.3 L7.1 4.4 A1.65 1.65 0 0 0 9 4.7 A1.65 1.65 0 0 0 10 3.2 V3 A2 2 0 1 1 14 3 V3.1 A1.65 1.65 0 0 0 15 4.6 A1.65 1.65 0 0 0 16.8 4.3 L16.9 4.2 A2 2 0 1 1 19.7 7 L19.6 7.1 A1.65 1.65 0 0 0 19.3 9 A1.65 1.65 0 0 0 20.8 10 H21 A2 2 0 1 1 21 14 H20.9 A1.65 1.65 0 0 0 19.4 15 Z"
                               Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeLineJoin="Round" Width="15" Height="15" Stretch="Uniform"/>
@@ -253,15 +255,18 @@
                                 <Setter.Value>
                                     <ControlTemplate TargetType="ListBoxItem">
                                         <Border x:Name="Card" Background="{DynamicResource SurfaceBrush}"
-                                                CornerRadius="18" Padding="14,12">
+                                                BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1"
+                                                CornerRadius="12" Padding="14,12">
                                             <ContentPresenter/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="Card" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsSelected" Value="True">
-                                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource SurfaceElevatedBrush}"/>
+                                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter TargetName="Card" Property="BorderThickness" Value="1.5"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>

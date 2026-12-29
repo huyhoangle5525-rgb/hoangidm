@@ -1,5 +1,5 @@
 {
-  "version": "2.1.5",
+  "version": "2.2.0",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Tăng số lượng hạt tuyết (64 hạt) và tốc độ rơi nhanh hơn một chút."
+  "notes": "Thiết kế lại theo tiêu chuẩn ui-ux-pro-max: độ tương phản >=4.5:1 cả Sáng/Tối, 100% icon vector đồng nhất, lưới 8px cân đối và focus bàn phím rõ ràng."
 }

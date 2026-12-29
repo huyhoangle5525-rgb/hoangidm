@@ -76,40 +76,42 @@ public partial class App : Application
             res["SurfaceElevatedBrush"] = Brush("#183E42");
             res["BorderBrushTheme"] = Brush("#1F4B50");
             res["BorderSubtleBrush"] = Brush("#183B3F");
-            res["AccentBrush"] = Brush("#00C4C7");
-            res["AccentHoverBrush"] = Brush("#22D8DB");
+            res["AccentBrush"] = Brush("#00A9AD");
+            res["AccentBrightBrush"] = Brush("#22D8DB");
+            res["AccentHoverBrush"] = Brush("#00C4C7");
             res["AccentSoftBrush"] = Brush("#103A3D");
-            res["PurpleBrush"] = Brush("#009BA0");
+            res["PurpleBrush"] = Brush("#008F94");
             res["TextPrimaryBrush"] = Brush("#F2FBFB");
-            res["TextSecondaryBrush"] = Brush("#9EC5C7");
-            res["TextMutedBrush"] = Brush("#6F9B9E");
-            res["ProgressTrackBrush"] = Brush("#16383C");
-            res["ButtonBgBrush"] = Brush("#173D41");
-            res["ButtonHoverBgBrush"] = Brush("#215359");
-            res["ButtonBorderBrush"] = Brush("#2C666C");
+            res["TextSecondaryBrush"] = Brush("#A8D0D2");
+            res["TextMutedBrush"] = Brush("#85B2B5");
+            res["ProgressTrackBrush"] = Brush("#183E42");
+            res["ButtonBgBrush"] = Brush("#16383C");
+            res["ButtonHoverBgBrush"] = Brush("#1E4C52");
+            res["ButtonBorderBrush"] = Brush("#2B666C");
             res["ButtonFgBrush"] = Brush("#F2FBFB");
         }
         else
         {
-            res["BgBrush"] = Brush("#F2F8F8");
+            res["BgBrush"] = Brush("#F4F9F9");
             res["SidebarBrush"] = Brush("#FFFFFF");
             res["SurfaceBrush"] = Brush("#FFFFFF");
-            res["SurfaceHoverBrush"] = Brush("#E6F5F5");
-            res["SurfaceElevatedBrush"] = Brush("#E0F2F2");
-            res["BorderBrushTheme"] = Brush("#D4E8E8");
-            res["BorderSubtleBrush"] = Brush("#E4F0F0");
-            res["AccentBrush"] = Brush("#00B0B3");
-            res["AccentHoverBrush"] = Brush("#00979B");
-            res["AccentSoftBrush"] = Brush("#E0F7F7");
-            res["PurpleBrush"] = Brush("#00A6AA");
-            res["TextPrimaryBrush"] = Brush("#0B2E30");
-            res["TextSecondaryBrush"] = Brush("#476668");
-            res["TextMutedBrush"] = Brush("#6F8C8E");
+            res["SurfaceHoverBrush"] = Brush("#EBF6F6");
+            res["SurfaceElevatedBrush"] = Brush("#E2F2F2");
+            res["BorderBrushTheme"] = Brush("#D2E6E6");
+            res["BorderSubtleBrush"] = Brush("#E5F1F1");
+            res["AccentBrush"] = Brush("#00858A");
+            res["AccentBrightBrush"] = Brush("#00B5B8");
+            res["AccentHoverBrush"] = Brush("#006E73");
+            res["AccentSoftBrush"] = Brush("#DFF4F4");
+            res["PurpleBrush"] = Brush("#007E82");
+            res["TextPrimaryBrush"] = Brush("#0A292B");
+            res["TextSecondaryBrush"] = Brush("#375658");
+            res["TextMutedBrush"] = Brush("#4E6D6F");
             res["ProgressTrackBrush"] = Brush("#DCEFEF");
-            res["ButtonBgBrush"] = Brush("#E6FFFFFF");
-            res["ButtonHoverBgBrush"] = Brush("#FFFFFF");
-            res["ButtonBorderBrush"] = Brush("#BBDADA");
-            res["ButtonFgBrush"] = Brush("#0B2E30");
+            res["ButtonBgBrush"] = Brush("#FFFFFF");
+            res["ButtonHoverBgBrush"] = Brush("#EAF5F5");
+            res["ButtonBorderBrush"] = Brush("#C2DDDD");
+            res["ButtonFgBrush"] = Brush("#0A292B");
         }
     }
 
