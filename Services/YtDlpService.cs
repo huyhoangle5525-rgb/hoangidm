@@ -59,7 +59,10 @@ public class YtDlpService
 
         string outTemplate = Path.Combine(item.SaveFolder, "%(title)s.%(ext)s");
         string progressTpl = "--progress-template \"download:HIDM|%(progress._percent_str)s|%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s\"";
-        string args = $"--newline --no-playlist --continue {formatArg} {progressTpl} -o \"{outTemplate}\" \"{item.Url}\"";
+        string headerArgs = "--user-agent \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36\"";
+        if (!string.IsNullOrWhiteSpace(item.Referer) && Uri.TryCreate(item.Referer, UriKind.Absolute, out _))
+            headerArgs += $" --referer \"{item.Referer}\"";
+        string args = $"--newline --no-playlist --continue {headerArgs} {formatArg} {progressTpl} -o \"{outTemplate}\" \"{item.Url}\"";
 
         var psi = new ProcessStartInfo
         {
@@ -242,6 +245,8 @@ public class YtDlpService
             return "Máy chủ chặn truy cập (403 Forbidden) — link có thể đã hết hạn hoặc chặn tải trực tiếp.";
         if (lower.Contains("404") || lower.Contains("not found"))
             return "Không tìm thấy video (404) — video có thể đã bị xóa hoặc đổi đường dẫn.";
+        if (lower.Contains("500") || lower.Contains("internal server error"))
+            return "Máy chủ video báo lỗi 500 — luồng có thể hết hạn hoặc yêu cầu phiên/cookie riêng của trình duyệt.";
         return raw;
     }
 
