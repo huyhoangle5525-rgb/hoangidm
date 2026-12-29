@@ -27,13 +27,14 @@
             <GradientStop Color="#008E94" Offset="1"/>
         </LinearGradientBrush>
 
-        <!-- Xanh SM Liquid Glass Primary Button -->
+        <!-- Clean iOS-Style Primary Button (Zero Vista Gloss) -->
         <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="Padding" Value="20,10"/>
-            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
             <Setter Property="RenderTransform">
@@ -42,38 +43,16 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="12" BorderThickness="1">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#8800C4C7" Offset="0"/>
-                                    <GradientStop Color="#5C008E94" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#CCFFFFFF" Offset="0"/>
-                                    <GradientStop Color="#4400979B" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="13" Padding="{TemplateBinding Padding}">
                             <Border.Effect>
-                                <DropShadowEffect Color="#00A8AC" BlurRadius="14" ShadowDepth="3" Opacity="0.28"/>
+                                <DropShadowEffect Color="#005D60" BlurRadius="12" ShadowDepth="2" Opacity="0.14"/>
                             </Border.Effect>
-                            <Grid>
-                                <!-- Glossy top liquid sheen -->
-                                <Border IsHitTestVisible="False" VerticalAlignment="Top" Height="16" CornerRadius="11,11,4,4" Margin="2,1,2,0" Opacity="0.34">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#FFFFFF" Offset="0"/>
-                                            <GradientStop Color="#00FFFFFF" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                </Border>
-                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Grid>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.92"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
                             </Trigger>
                             <EventTrigger RoutedEvent="PreviewMouseLeftButtonDown">
                                 <BeginStoryboard>
@@ -104,42 +83,22 @@
             </Setter>
         </Style>
 
-        <!-- Xanh SM Liquid Glass Deep Teal Button -->
+        <!-- Clean iOS-Style Deep Teal Button -->
         <Style x:Key="PurpleButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+            <Setter Property="Background" Value="#008C91"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="12" BorderThickness="1">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#80009BA0" Offset="0"/>
-                                    <GradientStop Color="#52006B6F" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#CCFFFFFF" Offset="0"/>
-                                    <GradientStop Color="#4400585B" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                CornerRadius="13" Padding="{TemplateBinding Padding}">
                             <Border.Effect>
-                                <DropShadowEffect Color="#007A7E" BlurRadius="14" ShadowDepth="3" Opacity="0.26"/>
+                                <DropShadowEffect Color="#004C4F" BlurRadius="12" ShadowDepth="2" Opacity="0.14"/>
                             </Border.Effect>
-                            <Grid>
-                                <Border IsHitTestVisible="False" VerticalAlignment="Top" Height="16" CornerRadius="11,11,4,4" Margin="2,1,2,0" Opacity="0.30">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#FFFFFF" Offset="0"/>
-                                            <GradientStop Color="#00FFFFFF" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                </Border>
-                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Grid>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.92"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#00767B"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.38"/>
@@ -150,13 +109,15 @@
             </Setter>
         </Style>
 
-        <!-- Frosted Liquid Glass Secondary Button -->
+        <!-- Clean iOS Frosted Glass Secondary Button -->
         <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#BFFFFFFF"/>
             <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="18,9"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#220B2E30"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
             <Setter Property="RenderTransform">
@@ -165,37 +126,18 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="12" BorderThickness="1">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#5EFFFFFF" Offset="0"/>
-                                    <GradientStop Color="#2AD8F0F0" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#E6FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#5900B0B3" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="13" Padding="{TemplateBinding Padding}">
                             <Border.Effect>
-                                <DropShadowEffect Color="#006A6E" BlurRadius="10" ShadowDepth="2" Opacity="0.12"/>
+                                <DropShadowEffect Color="#0B2E30" BlurRadius="10" ShadowDepth="1" Opacity="0.06"/>
                             </Border.Effect>
-                            <Grid>
-                                <Border IsHitTestVisible="False" VerticalAlignment="Top" Height="15" CornerRadius="11,11,4,4" Margin="2,1,2,0" Opacity="0.55">
-                                    <Border.Background>
-                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                            <GradientStop Color="#FFFFFF" Offset="0"/>
-                                            <GradientStop Color="#00FFFFFF" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.Background>
-                                </Border>
-                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Grid>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#E6FFFFFF"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.35"/>
@@ -206,42 +148,35 @@
             </Setter>
         </Style>
 
-        <!-- Frosted Liquid Glass Icon Button -->
+        <!-- Clean iOS Frosted Glass Icon Button -->
         <Style x:Key="IconButton" TargetType="Button">
+            <Setter Property="Background" Value="#B8FFFFFF"/>
             <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
             <Setter Property="Width" Value="36"/>
             <Setter Property="Height" Value="36"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#1E0B2E30"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" CornerRadius="10" BorderThickness="1">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#55FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#22D8F0F0" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <Border.BorderBrush>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                    <GradientStop Color="#E0FFFFFF" Offset="0"/>
-                                    <GradientStop Color="#5200B0B3" Offset="1"/>
-                                </LinearGradientBrush>
-                            </Border.BorderBrush>
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="11">
                             <Border.Effect>
-                                <DropShadowEffect Color="#006A6E" BlurRadius="8" ShadowDepth="2" Opacity="0.10"/>
+                                <DropShadowEffect Color="#0B2E30" BlurRadius="8" ShadowDepth="1" Opacity="0.05"/>
                             </Border.Effect>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#F0FFFFFF"/>
                                 <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.32"/>
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.3"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

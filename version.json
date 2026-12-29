@@ -1,5 +1,5 @@
 {
-  "version": "2.1.2",
+  "version": "2.1.3",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Tăng độ trong suốt thực sự (translucent ~25-50%) cho toàn bộ nút chức năng phong cách Liquid Glass."
+  "notes": "Tinh chỉnh lại toàn bộ nút kính mờ tối giản chuẩn iPhone (bỏ vệt bóng dày, viền hairline mịn, bóng đổ nhẹ)."
 }
