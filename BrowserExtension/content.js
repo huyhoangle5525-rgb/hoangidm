@@ -190,33 +190,29 @@
     pill.textContent = "⬇ HoangIDM";
     Object.assign(pill.style, {
       padding: "7px 14px",
-      borderRadius: "999px",
-      border: "1px solid rgba(255, 255, 255, 0.22)",
-      background: "rgba(28, 28, 30, 0.84)",
+      borderRadius: "10px",
+      border: "1px solid rgba(255, 255, 255, 0.45)",
+      background: "linear-gradient(135deg, #00C4C7, #008E94)",
       color: "#FFFFFF",
       fontSize: "12px",
-      fontWeight: "600",
+      fontWeight: "700",
       cursor: "pointer",
-      boxShadow: "0 6px 20px rgba(0, 0, 0, 0.42)",
-      backdropFilter: "blur(20px) saturate(180%)",
-      webkitBackdropFilter: "blur(20px) saturate(180%)",
-      transition: "transform 0.16s cubic-bezier(0.22,1,0.36,1), background 0.16s ease",
+      boxShadow: "0 6px 18px rgba(0, 142, 148, 0.42)",
+      transition: "transform 0.15s ease, opacity 0.15s ease",
       lineHeight: "1.2"
     });
 
-    // Expandable iOS Liquid Glass card
+    // Expandable Xanh SM crisp card
     const card = document.createElement("div");
     Object.assign(card.style, {
       display: "none",
       width: "286px",
       padding: "12px",
-      borderRadius: "18px",
-      border: "1px solid rgba(255, 255, 255, 0.24)",
-      background: "linear-gradient(145deg, rgba(255,255,255,0.16), rgba(16,24,41,0.78))",
-      color: "#FFFFFF",
-      boxShadow: "inset 0 1px 0 rgba(255,255,255,0.32), 0 18px 46px rgba(0, 0, 0, 0.55)",
-      backdropFilter: "blur(28px) saturate(190%)",
-      webkitBackdropFilter: "blur(28px) saturate(190%)"
+      borderRadius: "14px",
+      border: "1px solid #C8E6E6",
+      background: "#FFFFFF",
+      color: "#0B2E30",
+      boxShadow: "0 14px 36px rgba(11, 46, 48, 0.24)"
     });
 
     const topRow = document.createElement("div");
@@ -249,17 +245,17 @@
     const titleEl = document.createElement("div");
     Object.assign(titleEl.style, {
       fontSize: "12px",
-      fontWeight: "600",
+      fontWeight: "700",
       whiteSpace: "nowrap",
       overflow: "hidden",
       textOverflow: "ellipsis",
-      color: "#F8FAFC"
+      color: "#0B2E30"
     });
 
     const infoEl = document.createElement("div");
     Object.assign(infoEl.style, {
       fontSize: "10.5px",
-      color: "#94A3B8",
+      color: "#5E7E80",
       marginTop: "3px",
       lineHeight: "1.35"
     });
@@ -280,10 +276,10 @@
     Object.assign(qualitySelect.style, {
       flex: "1",
       padding: "6px 10px",
-      borderRadius: "10px",
-      border: "1px solid rgba(255,255,255,0.14)",
-      background: "#2C2C2E",
-      color: "#FFFFFF",
+      borderRadius: "9px",
+      border: "1px solid #C8E6E6",
+      background: "#F2F8F8",
+      color: "#0B2E30",
       fontSize: "11.5px",
       outline: "none",
       cursor: "pointer"
@@ -305,12 +301,12 @@
     dlBtn.textContent = "⬇ Tải ngay";
     Object.assign(dlBtn.style, {
       padding: "7px 14px",
-      borderRadius: "999px",
+      borderRadius: "9px",
       border: "none",
-      background: "#0A84FF",
+      background: "#00B0B3",
       color: "#FFFFFF",
       fontSize: "11.5px",
-      fontWeight: "600",
+      fontWeight: "700",
       cursor: "pointer",
       whiteSpace: "nowrap"
     });
@@ -438,7 +434,7 @@
 
     pill.addEventListener("mouseenter", () => {
       clearTimeout(hideTimer);
-      pill.style.background = "#0A84FF";
+      pill.style.background = "linear-gradient(135deg, #00A6AA, #007A7E)";
       pill.style.color = "#FFFFFF";
       setExpanded(true);
     });
@@ -451,7 +447,7 @@
 
     root.addEventListener("mouseenter", () => clearTimeout(hideTimer));
     root.addEventListener("mouseleave", () => {
-      pill.style.background = "rgba(28, 28, 30, 0.84)";
+      pill.style.background = "linear-gradient(135deg, #00C4C7, #008E94)";
       pill.style.color = "#FFFFFF";
       scheduleHide();
     });

@@ -69,38 +69,39 @@ public partial class App : Application
         var res = Current.Resources;
         if (isDark)
         {
-            res["BgBrush"] = Brush("#111317");
-            res["SidebarBrush"] = Brush("#16181E");
-            res["SurfaceBrush"] = Brush("#1C1F26");
-            res["SurfaceHoverBrush"] = Brush("#242832");
-            res["SurfaceElevatedBrush"] = Brush("#282C36");
-            res["BorderBrushTheme"] = Brush("#262A34");
-            res["BorderSubtleBrush"] = Brush("#1E222B");
-            res["AccentBrush"] = Brush("#1EA1F2");
-            res["AccentHoverBrush"] = Brush("#45B4F7");
-            res["AccentSoftBrush"] = Brush("#1A2D3D");
-            res["PurpleBrush"] = Brush("#735BF2");
-            res["TextPrimaryBrush"] = Brush("#FFFFFF");
-            res["TextSecondaryBrush"] = Brush("#A1A7B3");
-            res["TextMutedBrush"] = Brush("#6F7685");
-            res["ProgressTrackBrush"] = Brush("#252932");
+            res["BgBrush"] = Brush("#071819");
+            res["SidebarBrush"] = Brush("#0C2224");
+            res["SurfaceBrush"] = Brush("#102B2E");
+            res["SurfaceHoverBrush"] = Brush("#16383C");
+            res["SurfaceElevatedBrush"] = Brush("#183E42");
+            res["BorderBrushTheme"] = Brush("#1F4B50");
+            res["BorderSubtleBrush"] = Brush("#183B3F");
+            res["AccentBrush"] = Brush("#00C4C7");
+            res["AccentHoverBrush"] = Brush("#22D8DB");
+            res["AccentSoftBrush"] = Brush("#103A3D");
+            res["PurpleBrush"] = Brush("#009BA0");
+            res["TextPrimaryBrush"] = Brush("#F2FBFB");
+            res["TextSecondaryBrush"] = Brush("#9EC5C7");
+            res["TextMutedBrush"] = Brush("#6F9B9E");
+            res["ProgressTrackBrush"] = Brush("#16383C");
         }
         else
         {
-            res["BgBrush"] = Brush("#F2F2F7");
+            res["BgBrush"] = Brush("#F2F8F8");
             res["SidebarBrush"] = Brush("#FFFFFF");
             res["SurfaceBrush"] = Brush("#FFFFFF");
-            res["SurfaceHoverBrush"] = Brush("#E5E5EA");
-            res["SurfaceElevatedBrush"] = Brush("#D1D1D6");
-            res["BorderBrushTheme"] = Brush("#E5E5EA");
-            res["BorderSubtleBrush"] = Brush("#EFEFF4");
-            res["AccentBrush"] = Brush("#007AFF");
-            res["AccentHoverBrush"] = Brush("#3395FF");
-            res["AccentSoftBrush"] = Brush("#E5F1FF");
-            res["TextPrimaryBrush"] = Brush("#000000");
-            res["TextSecondaryBrush"] = Brush("#6C6C70");
-            res["TextMutedBrush"] = Brush("#8E8E93");
-            res["ProgressTrackBrush"] = Brush("#E5E5EA");
+            res["SurfaceHoverBrush"] = Brush("#E6F5F5");
+            res["SurfaceElevatedBrush"] = Brush("#E0F2F2");
+            res["BorderBrushTheme"] = Brush("#D4E8E8");
+            res["BorderSubtleBrush"] = Brush("#E4F0F0");
+            res["AccentBrush"] = Brush("#00B0B3");
+            res["AccentHoverBrush"] = Brush("#00979B");
+            res["AccentSoftBrush"] = Brush("#E0F7F7");
+            res["PurpleBrush"] = Brush("#00A6AA");
+            res["TextPrimaryBrush"] = Brush("#0B2E30");
+            res["TextSecondaryBrush"] = Brush("#476668");
+            res["TextMutedBrush"] = Brush("#6F8C8E");
+            res["ProgressTrackBrush"] = Brush("#DCEFEF");
         }
     }
 

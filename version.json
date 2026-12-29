@@ -1,5 +1,5 @@
 {
-  "version": "2.0.17",
+  "version": "2.1.0",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Gỡ bỏ hiệu ứng tuyết đi theo chuột/trail, giữ lại hiệu ứng tuyết rơi nhẹ nhàng."
+  "notes": "Thiết kế lại toàn bộ giao diện app và tiện ích trình duyệt theo phong cách Xanh SM (xanh ngọc turquoise + trắng tinh gọn)."
 }
