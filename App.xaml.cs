@@ -84,6 +84,10 @@ public partial class App : Application
             res["TextSecondaryBrush"] = Brush("#9EC5C7");
             res["TextMutedBrush"] = Brush("#6F9B9E");
             res["ProgressTrackBrush"] = Brush("#16383C");
+            res["ButtonBgBrush"] = Brush("#173D41");
+            res["ButtonHoverBgBrush"] = Brush("#215359");
+            res["ButtonBorderBrush"] = Brush("#2C666C");
+            res["ButtonFgBrush"] = Brush("#F2FBFB");
         }
         else
         {
@@ -102,6 +106,10 @@ public partial class App : Application
             res["TextSecondaryBrush"] = Brush("#476668");
             res["TextMutedBrush"] = Brush("#6F8C8E");
             res["ProgressTrackBrush"] = Brush("#DCEFEF");
+            res["ButtonBgBrush"] = Brush("#E6FFFFFF");
+            res["ButtonHoverBgBrush"] = Brush("#FFFFFF");
+            res["ButtonBorderBrush"] = Brush("#BBDADA");
+            res["ButtonFgBrush"] = Brush("#0B2E30");
         }
     }
 
