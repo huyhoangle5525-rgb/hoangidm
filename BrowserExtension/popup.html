@@ -4,14 +4,37 @@
   <meta charset="UTF-8">
   <title>HoangIDM</title>
   <style>
+    :root {
+      --bg: #F4F9F9;
+      --surface: #FFFFFF;
+      --surface-hover: #EBF6F6;
+      --border: #C2DDDD;
+      --border-subtle: #D8EAEA;
+      --primary: #00858A;
+      --primary-hover: #006E73;
+      --accent-bright: #00B5B8;
+      --text: #0A292B;
+      --text-muted: #4E6D6F;
+      --ok-text: #047857;
+      --ok-bg: #ECFDF5;
+      --ok-border: #A7F3D0;
+      --err-text: #B91C1C;
+      --err-bg: #FEF2F2;
+      --err-border: #FECACA;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 15px;
-      width: 356px;
+      padding: 16px;
+      width: 360px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-      background: #F2F8F8;
-      color: #0B2E30;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
     }
     .header {
       display: flex;
@@ -23,88 +46,94 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      font-size: 16.5px;
-      font-weight: 800;
-      color: #008B90;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
       letter-spacing: -0.2px;
     }
     .logo-img {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
+      border-radius: 7px;
     }
     .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 11px;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
-      background: #FFFFFF;
-      color: #5E7E80;
-      border: 1px solid #D4E8E8;
+      background: var(--surface);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
     }
-    .status.online { color: #059669; background: #ECFDF5; border-color: #A7F3D0; }
-    .status.offline { color: #DC2626; background: #FEF2F2; border-color: #FECACA; }
+    .status.online { color: var(--ok-text); background: var(--ok-bg); border-color: var(--ok-border); }
+    .status.offline { color: var(--err-text); background: var(--err-bg); border-color: var(--err-border); }
 
     .card {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #00C4C7, #008E94);
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-bright), #007C82);
       color: #FFFFFF;
-      box-shadow: 0 6px 18px rgba(0, 158, 162, 0.22);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .thumb-wrap {
       position: relative;
       width: 78px;
       height: 46px;
-      border-radius: 9px;
+      border-radius: 8px;
       overflow: hidden;
       flex-shrink: 0;
-      background: #E0F2F2;
+      background: #E2F2F2;
+      color: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      border: 1px solid rgba(255,255,255,0.28);
     }
     .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .duration-pill {
       position: absolute;
       right: 3px;
       bottom: 3px;
-      background: rgba(11, 46, 48, 0.85);
+      background: rgba(10, 41, 43, 0.88);
       color: #FFFFFF;
       font-size: 9.5px;
       font-weight: 600;
       padding: 1px 5px;
-      border-radius: 5px;
+      border-radius: 4px;
     }
     .page-info, .item-info { flex: 1; min-width: 0; }
     .page-title {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       color: #FFFFFF;
     }
-    .page-meta { font-size: 11px; color: #D9F9F9; margin-top: 2px; }
+    .page-meta { font-size: 11px; color: #E6FAFA; margin-top: 2px; }
     .pill-btn {
-      padding: 7px 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 13px;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       background: #FFFFFF;
-      color: #008B90;
+      color: #006E73;
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
-    .pill-btn:hover { opacity: 0.92; }
-    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn:hover { background: #EBF6F6; }
+    .pill-btn:active { opacity: 0.85; }
 
     .section-title {
       display: flex;
@@ -112,20 +141,22 @@
       align-items: center;
       font-size: 11px;
       font-weight: 700;
-      color: #5E7E80;
+      color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.3px;
-      margin: 0 3px 8px;
+      letter-spacing: 0.4px;
+      margin: 0 2px 8px;
     }
     .clear-link {
       background: none;
       border: none;
-      color: #00A6AA;
+      color: var(--primary);
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      padding: 0;
+      padding: 2px 4px;
+      border-radius: 4px;
     }
+    .clear-link:hover { text-decoration: underline; }
     .list {
       max-height: 230px;
       overflow-y: auto;
@@ -138,53 +169,58 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px;
-      border-radius: 13px;
-      background: #FFFFFF;
-      border: 1px solid #D4E8E8;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
+    .item:hover { background: var(--surface-hover); border-color: var(--primary); }
     .item-name {
       font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #0B2E30;
+      color: var(--text);
     }
-    .item-meta { font-size: 11px; color: #5E7E80; margin-top: 2px; }
+    .item-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
     .dl-btn {
-      padding: 6px 12px;
+      padding: 7px 12px;
       border-radius: 9px;
       border: none;
-      background: #00B0B3;
+      background: var(--primary);
       color: #FFFFFF;
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
-    .dl-btn:hover { background: #009498; }
+    .dl-btn:hover { background: var(--primary-hover); }
+    .dl-btn:active { opacity: 0.85; }
     .empty {
       font-size: 12px;
-      color: #5E7E80;
+      color: var(--text-muted);
       text-align: center;
-      padding: 18px 12px;
-      background: #FFFFFF;
-      border-radius: 13px;
-      border: 1px solid #D4E8E8;
+      padding: 20px 12px;
+      background: var(--surface);
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      line-height: 1.45;
     }
 
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
-      background: #FFFFFF;
-      border: 1px solid #D4E8E8;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
       font-size: 12.5px;
       font-weight: 500;
-      color: #0B2E30;
+      color: var(--text);
       cursor: pointer;
     }
     .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
@@ -192,9 +228,9 @@
     .slider {
       position: absolute;
       inset: 0;
-      background: #CBDADA;
+      background: #B8D2D2;
       border-radius: 999px;
-      transition: background 0.2s ease;
+      transition: background 0.18s ease;
     }
     .slider::before {
       content: "";
@@ -205,11 +241,12 @@
       top: 2px;
       background: #FFFFFF;
       border-radius: 50%;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.18);
-      transition: transform 0.2s ease;
+      box-shadow: 0 1px 4px rgba(10,41,43,0.22);
+      transition: transform 0.18s ease;
     }
-    .switch input:checked + .slider { background: #00B0B3; }
+    .switch input:checked + .slider { background: var(--primary); }
     .switch input:checked + .slider::before { transform: translateX(18px); }
+    .switch input:focus-visible + .slider { outline: 2px solid var(--primary); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -218,28 +255,30 @@
       <img class="logo-img" src="icon48.png" alt="HoangIDM">
       <span>HoangIDM</span>
     </div>
-    <div id="status" class="status">Kiểm tra...</div>
+    <div id="status" class="status" role="status" aria-live="polite">Kiểm tra...</div>
   </div>
 
   <div class="card">
-    <div id="pageThumb" class="thumb-wrap">🎬</div>
+    <div id="pageThumb" class="thumb-wrap" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>
+    </div>
     <div class="page-info">
       <div id="pageTitle" class="page-title">Trang hiện tại</div>
       <div id="pageMeta" class="page-meta">Dùng yt-dlp cho video công khai</div>
     </div>
-    <button id="sendPageBtn" class="pill-btn">⬇ Tải</button>
+    <button id="sendPageBtn" class="pill-btn" aria-label="Tải video trang hiện tại">Tải</button>
   </div>
 
   <div class="section-title">
     <span>Media trên tab này</span>
-    <button id="clearBtn" class="clear-link">Xóa tất cả</button>
+    <button id="clearBtn" class="clear-link" aria-label="Xóa danh sách media">Xóa tất cả</button>
   </div>
   <div id="mediaList" class="list"></div>
 
   <label class="toggle-row">
     <span>Hiện nút nổi cạnh video</span>
     <span class="switch">
-      <input type="checkbox" id="toggleBtn" checked>
+      <input type="checkbox" id="toggleBtn" checked aria-label="Hiện nút nổi cạnh video">
       <span class="slider"></span>
     </span>
   </label>
