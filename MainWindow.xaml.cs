@@ -179,13 +179,14 @@ public partial class MainWindow : Window
 
             if (_isPointerDown)
             {
-                // Attract snowflakes smoothly toward the held/dragged cursor
-                double dx = _pointerTarget.X - x;
-                double dy = _pointerTarget.Y - y;
-                double dist = Math.Sqrt(dx * dx + dy * dy) + 1.0;
-                double pull = Math.Min(260.0, 40.0 + dist * 1.9);
-                x += (dx / dist) * pull * dt + Math.Sin(t * 2.2 + f.Phase) * 18 * dt;
-                y += (dy / dist) * pull * dt + Math.Cos(t * 2.2 + f.Phase) * 18 * dt;
+                // Track the held/dragged cursor instantaneously with a tight organic cluster
+                double angle = t * 2.4 + f.Phase;
+                double radius = 10 + (f.Phase % 26);
+                double targetX = _pointerTarget.X + Math.Cos(angle) * radius;
+                double targetY = _pointerTarget.Y + Math.Sin(angle) * radius;
+                double follow = 1.0 - Math.Exp(-16.0 * dt);
+                x += (targetX - x) * follow;
+                y += (targetY - y) * follow;
             }
             else
             {

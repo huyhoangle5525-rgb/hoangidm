@@ -1,5 +1,5 @@
 {
-  "version": "2.0.11",
+  "version": "2.0.12",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Sửa lỗi font tiếng Việt trong tên file khi tải bằng yt-dlp (UTF-8), lấy đúng đường dẫn & dung lượng file sau khi ghép và nút ▶ phát video trực tiếp."
+  "notes": "Tăng tốc độ hạt tuyết bám theo chuột nhanh gần như 1:1 khi ấn giữ và kéo."
 }
