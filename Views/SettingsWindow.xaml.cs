@@ -31,6 +31,7 @@ public partial class SettingsWindow : Window
             }
         }
 
+        SourceInitialized += (_, _) => WindowThemeHelper.ApplyTitleBarTheme(this, _settings.IsDarkTheme);
         Loaded += async (_, _) =>
         {
             bool available = await YtDlpService.IsAvailableAsync(_settings.YtDlpPath);

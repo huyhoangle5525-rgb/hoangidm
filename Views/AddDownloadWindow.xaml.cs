@@ -93,6 +93,7 @@ public partial class AddDownloadWindow : Window
         SetupPreviewCard(initialUrl, preferredMode);
         SyncModeControls();
 
+        SourceInitialized += (_, _) => WindowThemeHelper.ApplyTitleBarTheme(this, _settings.IsDarkTheme);
         Loaded += (_, _) => UrlBox.Focus();
         Closed += (_, _) =>
         {

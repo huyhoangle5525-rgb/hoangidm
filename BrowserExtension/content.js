@@ -208,11 +208,14 @@
       gap: "6px"
     });
 
-    // Compact pill button
+    // Compact pill button with crisp inline SVG arrow
     const pill = document.createElement("button");
     pill.type = "button";
-    pill.textContent = "⬇ HoangIDM";
+    pill.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg><span>HoangIDM</span>`;
     Object.assign(pill.style, {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: "5px",
       padding: "6px 11px",
       borderRadius: "6px",
       border: "1px solid rgba(255, 255, 255, 0.14)",
@@ -546,7 +549,7 @@
             } else {
               dlBtn.textContent = resp && resp.ok ? "✓ Đã gửi" : "Lỗi";
             }
-            setTimeout(() => { dlBtn.textContent = "⬇ Tải ngay"; }, 1800);
+            setTimeout(() => { dlBtn.textContent = "Tải ngay"; }, 1800);
           }
         );
       });

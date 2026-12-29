@@ -1,5 +1,5 @@
 {
-  "version": "3.2.0",
+  "version": "3.3.0",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "HoangIDM v3.2.0 — Hoàn thiện đồng bộ giao diện tối (ComboBox, CheckBox, RadioButton, ToolTip, SettingsWindow), highlight mục đang chọn ở sidebar, lưu ảnh xem trước ngay khi đang tải, đồng bộ phiên bản extension."
+  "notes": "HoangIDM v3.3.0 — Thanh tiêu đề tối liền mạch Windows 11 (DWM), viền highlight 1px trên nút chính, dòng tải xuống thoáng gọn (hover mới hiện nút thao tác), thanh tiến độ đổi màu theo trạng thái, thay emoji ở extension bằng icon SVG mảnh."
 }

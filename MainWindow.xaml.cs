@@ -74,9 +74,11 @@ public partial class MainWindow : Window
 
         Loaded += (_, _) =>
         {
+            WindowThemeHelper.ApplyTitleBarTheme(this, _settings.IsDarkTheme);
             UpdateSpeedGraph(0);
             _ = CheckUpdatesSilentlyAsync();
         };
+        SourceInitialized += (_, _) => WindowThemeHelper.ApplyTitleBarTheme(this, _settings.IsDarkTheme);
     }
 
     private async Task CheckUpdatesSilentlyAsync()
@@ -675,6 +677,7 @@ public partial class MainWindow : Window
     {
         _settings.IsDarkTheme = !_settings.IsDarkTheme;
         App.ApplyTheme(_settings.IsDarkTheme);
+        WindowThemeHelper.ApplyTitleBarTheme(this, _settings.IsDarkTheme);
         StorageService.SaveSettings(_settings);
     }
 
@@ -684,6 +687,7 @@ public partial class MainWindow : Window
         if (dlg.ShowDialog() == true)
         {
             App.ApplyTheme(_settings.IsDarkTheme);
+            WindowThemeHelper.ApplyTitleBarTheme(this, _settings.IsDarkTheme);
             StatusFolderText.Text = $"Thư mục lưu: {_settings.DefaultDownloadFolder}";
             StorageService.SaveSettings(_settings);
         }
