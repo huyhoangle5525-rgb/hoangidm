@@ -1,5 +1,5 @@
 {
-  "version": "2.0.4",
+  "version": "2.0.5",
   "downloadUrl": "https://github.com/huyhoangle5525-rgb/hoangidm/releases/latest/download/HoangIDM_Setup.zip",
-  "notes": "Sửa lỗi file video Facebook bị hỏng do tải trùng chunk bytestart/byteend và kiểm tra nghiêm ngặt HTTP 206."
+  "notes": "Tự động ghép đầy đủ hình + tiếng (qua yt-dlp) cho Facebook, Instagram, TikTok, YouTube và X."
 }

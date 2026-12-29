@@ -465,12 +465,27 @@
       const selectedQuality = qualitySelect.value || "best";
       dlBtn.textContent = "Đang gửi...";
 
-      // Prefer a real captured media/stream URL (.mp4 / .m3u8 / .mpd) over an unsupported embed iframe URL
+      // Prefer a real captured media/stream URL (.mp4 / .m3u8 / .mpd) over an unsupported embed iframe URL,
+      // EXCEPT on platforms whose raw CDN URLs are video-only DASH tracks (Facebook, Instagram, TikTok, YouTube, X) —
+      // for those, always send the page URL to yt-dlp so video + audio get merged together with full sound!
+      const isDashAudioSplitPlatform = (() => {
+        try {
+          const h = new URL(info.url).hostname.toLowerCase();
+          return h.includes("facebook.com") ||
+                 h.includes("instagram.com") ||
+                 h.includes("tiktok.com") ||
+                 h.includes("youtube.com") ||
+                 h.includes("youtu.be") ||
+                 h.includes("twitter.com") ||
+                 h.includes("x.com");
+        } catch { return false; }
+      })();
+
       chrome.runtime.sendMessage({ type: "HOANGIDM_GET_TAB_MEDIA" }, (tabResp) => {
         let targetUrl = info.url;
         let targetMode = info.mode;
 
-        if (targetMode === "ytdlp" && tabResp && Array.isArray(tabResp.items) && tabResp.items.length > 0) {
+        if (!isDashAudioSplitPlatform && targetMode === "ytdlp" && tabResp && Array.isArray(tabResp.items) && tabResp.items.length > 0) {
           const directVideo = tabResp.items.find((i) => i.type === "video");
           const stream = tabResp.items.find((i) => i.type === "stream");
           const bestMatch = directVideo || stream;
