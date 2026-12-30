@@ -25,15 +25,15 @@
         <SolidColorBrush x:Key="ButtonBorderBrush" Color="#2A2A31"/>
         <SolidColorBrush x:Key="ButtonFgBrush" Color="#E4E4E7"/>
 
-        <!-- Neon Glow CTA Button (Linear Indigo Luminous) -->
+        <!-- Neon Glow CTA Button (Deep Ocean Blue Luminous) -->
         <Style x:Key="NeonPrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Background" Value="#1D4ED8"/>
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Padding" Value="14,7"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="BorderBrush" Value="#9BA5FF"/>
+            <Setter Property="BorderBrush" Value="#60A5FA"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
             <Setter Property="Template">
@@ -45,10 +45,10 @@
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="7">
                             <Border.Effect>
-                                <DropShadowEffect Color="#5E6AD2"
+                                <DropShadowEffect Color="#2563EB"
                                                   BlurRadius="16"
                                                   ShadowDepth="0"
-                                                  Opacity="0.72"/>
+                                                  Opacity="0.78"/>
                             </Border.Effect>
                             <Grid>
                                 <Border VerticalAlignment="Top" Height="1" Margin="6,0" Background="#66FFFFFF" IsHitTestVisible="False"/>
@@ -57,11 +57,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#C4CBFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="#2563EB"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#93C5FD"/>
                                 <Setter TargetName="Bd" Property="Effect">
                                     <Setter.Value>
-                                        <DropShadowEffect Color="#6F7AE0" BlurRadius="24" ShadowDepth="0" Opacity="0.95"/>
+                                        <DropShadowEffect Color="#3B82F6" BlurRadius="24" ShadowDepth="0" Opacity="0.95"/>
                                     </Setter.Value>
                                 </Setter>
                             </Trigger>
@@ -69,7 +69,7 @@
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.9"/>
                                 <Setter TargetName="Bd" Property="Effect">
                                     <Setter.Value>
-                                        <DropShadowEffect Color="#5E6AD2" BlurRadius="10" ShadowDepth="0" Opacity="0.55"/>
+                                        <DropShadowEffect Color="#1D4ED8" BlurRadius="10" ShadowDepth="0" Opacity="0.6"/>
                                     </Setter.Value>
                                 </Setter>
                             </Trigger>
